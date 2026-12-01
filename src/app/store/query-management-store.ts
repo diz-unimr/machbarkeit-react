@@ -7,12 +7,12 @@ import type { QueryJob, SavedQuery } from "@/features/query-management/types";
 type QueryManagementStore = {
   queryJobs: QueryJob[];
   savedQueries: SavedQuery[];
+
   setQueryJobs: (queryJobs: QueryJob[]) => void;
   setSavedQueries: (savedQueries: SavedQuery[]) => void;
-  addQueryJob: (queryJob: QueryJob) => void;
   addSavedQuery: (savedQuery: SavedQuery) => void;
-  updateQueryJob: (updatedQuery: QueryJob) => void;
-  updateSavedQuery: (updatedQuery: SavedQuery) => void;
+  updateSavedQueryName: (id: string, newName: string) => void;
+  updateSavedQueryDetail: (updatedQuery: SavedQuery) => void;
   removeSavedQuery: (queryId: string) => void;
 };
 
@@ -21,31 +21,29 @@ const useQueryManagementStore = create<QueryManagementStore>((set) => ({
   savedQueries: [],
 
   setQueryJobs: (queryJobs) => set({ queryJobs }),
-  setSavedQueries: (savedQueries) => set({ savedQueries }),
 
-  addQueryJob: (queryJob) =>
-    set((state) => ({ queryJobs: [...state.queryJobs, queryJob] })),
+  setSavedQueries: (savedQueries) => set({ savedQueries }),
 
   addSavedQuery: (savedQuery) =>
     set((state) => ({ savedQueries: [...state.savedQueries, savedQuery] })),
 
-  removeSavedQuery: (id) =>
+  updateSavedQueryName: (id, newName) =>
     set((state) => ({
-      savedQueries: state.savedQueries.filter((c) => c.id !== id),
-    })),
-
-  updateQueryJob: (updatedQuery) =>
-    set((state) => ({
-      queryJobs: state.queryJobs.map((q) =>
-        q.id === updatedQuery.id ? updatedQuery : q,
+      savedQueries: state.savedQueries.map((query) =>
+        query.id === id ? { ...query, name: newName } : query,
       ),
     })),
 
-  updateSavedQuery: (updatedQuery) =>
+  updateSavedQueryDetail: (updatedQuery) =>
     set((state) => ({
       savedQueries: state.savedQueries.map((q) =>
         q.id === updatedQuery.id ? updatedQuery : q,
       ),
+    })),
+
+  removeSavedQuery: (id) =>
+    set((state) => ({
+      savedQueries: state.savedQueries.filter((c) => c.id !== id),
     })),
 }));
 
