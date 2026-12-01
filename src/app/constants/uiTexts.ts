@@ -23,16 +23,18 @@ export const buttonLabels = {
 export const titleTexts = {
   deleteGlobalFilter: "Globalen Filter löschen",
   applyGlobalFilter: "Globalen Filter anwenden",
+  QueryJobsCard: "Abfrageverlauf",
+  savedQueriesCard: "Gespeicherte Abfragen",
   saveQuery: "Abfrage speichern",
   deleteQuery: "Abfrage löschen",
-  saveToastSuccess: "Abfrage erfolgreich gespeichert",
-  saveToastError: "Abfrage konnte nicht gespeichert werden",
 } as const;
 
 export const subtitleTexts = {
+  QueryJobsCard: "Durchgeführte Abfragen und deren Ergebnisse",
+  savedQueriesCard: "Gespeicherte Abfragen zur Wiederverwendung",
   saveQuery: "Einschlusskriterien speichern und später wiederverwenden.",
+  deleteQuery: "Gespeicherte Abfrage entfernen",
   saveQueryJobs: "Abfrage speichern und später wiederverwenden.",
-  saveToastError: "Bitte versuchen Sie es erneut.",
 };
 
 export const confirmationMessages = {
@@ -43,7 +45,6 @@ export const confirmationMessages = {
     "Einige Kriterien verwenden derzeit lokale Filter. Möchten Sie nur bestehende globale Filter aktualisieren oder alle Filter ersetzen?",
   applyGlobalFilterToAll:
     "Möchten Sie den neuen globalen Filter auf alle Kriterien anwenden?",
-  deleteQuery: "Sind Sie sicher, dass Sie die Abfrage löschen möchten?",
 } as const;
 
 export const validationMessages = {
@@ -57,6 +58,8 @@ export const warningMessages = {
   incompletedFilterAction: "Bitte bestätigen Sie den Filter",
   noTimeReference:
     "Für die ausgewählten Kriterien ist kein Zeitbezug verfügbar.",
+  nameRequired: "Bitte geben Sie einen Namen ein.",
+  nameDuplicated: "Dieser Name ist bereits vorhanden.",
 } as const;
 
 export const placeholderTexts = {
