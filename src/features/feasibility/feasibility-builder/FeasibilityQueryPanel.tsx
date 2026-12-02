@@ -8,7 +8,7 @@ import FeasibilityQueryControl from "../feasibility-query-control/FeasibilityQue
 import FeasibilityCriteriaPanel from "./FeasibilityCriteriaPanel";
 import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
 import useFilterStore from "@/app/store/filter-store";
-import { WarningModal } from "@/components/ui/modals/WarningModal";
+import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
 import createQueryData from "@/app/utils/createQueryData";
 import warningIcon from "@assets/warning-icon.svg";
 import {
@@ -18,13 +18,14 @@ import {
   confirmationMessages,
 } from "@/app/constants/uiTexts";
 import { getIncompleteFilterCount } from "@/app/utils/getIncompleteFilterCount";
-import type { GlobalFilterWarning } from "@/features/filters/GlobalFilterPanel";
+import type { GlobalFilterAction } from "@/features/filters/GlobalFilterPanel";
 import GlobalFilterPanel from "@/features/filters/GlobalFilterPanel";
-import type { WarningConfig } from "@/components/ui/modals/types";
-import { useWarningConfirmation } from "@/app/hooks/useWarningConfirmation";
+import type { ConfirmationConfig } from "@/components/ui/modals/types";
+import { useConfirmation } from "@/app/hooks/useConfirmation";
 
 const FeasibilityQueryPanel = () => {
   const [inclusionCriteria, setInclusionCriteria] = useState<SelectedCriteria>({
+    name: "",
     criteriaType: "inclusionCriteria",
     criteria: [],
     logics: [],
@@ -43,11 +44,11 @@ const FeasibilityQueryPanel = () => {
     criteria: selectedInclusionCriteria.criteria,
   });
   const updateGlobalFilter = useFilterStore((s) => s.updateGlobalFilter);
-  const { warningModal, requestWarningConfirmation, handleWarningChoice } =
-    useWarningConfirmation();
+  const { confirmationModal, requestConfirmation, handleConfirmationChoice } =
+    useConfirmation();
 
-  const getWarningConfig = (warning: GlobalFilterWarning): WarningConfig => {
-    if (warning.action === "delete") {
+  const getConfirmationConfig = (action: GlobalFilterAction): ConfirmationConfig => {
+    if (action.type === "delete") {
       return {
         title: titleTexts.deleteGlobalFilter,
         message: confirmationMessages.deleteGlobalFilter,
@@ -55,7 +56,7 @@ const FeasibilityQueryPanel = () => {
       };
     }
 
-    if (warning.hasLocalFilter) {
+    if (action.type === "update" && action.hasLocalFilter) {
       return {
         title: titleTexts.applyGlobalFilter,
         message: confirmationMessages.updateOrReplaceFilters,
@@ -70,26 +71,26 @@ const FeasibilityQueryPanel = () => {
     };
   };
 
-  const handleWarning = async (warning: GlobalFilterWarning) => {
-    const config = getWarningConfig(warning);
-    const choice = await requestWarningConfirmation(config);
+  const handleConfirmation = async (action: GlobalFilterAction) => {
+    const confirmationConfig = getConfirmationConfig(action);
+    const choice = await requestConfirmation(confirmationConfig);
 
     if (choice === "cancel") return;
 
-    if (warning.action === "delete") {
+    if (action.type === "delete") {
       if (choice !== "delete") return;
-      updateGlobalFilter(warning.filterName, null);
+      updateGlobalFilter(action.filterName, null);
       applyGlobalTimeRange(false);
       return;
     }
 
     if (choice === "confirm" || choice === "replace global") {
-      updateGlobalFilter(warning.filterName, warning.value);
+      updateGlobalFilter(action.filterName, action.value);
       applyGlobalTimeRange(false);
     }
 
     if (choice === "replace all") {
-      updateGlobalFilter(warning.filterName, warning.value);
+      updateGlobalFilter(action.filterName, action.value);
       applyGlobalTimeRange(true);
     }
   };
@@ -144,15 +145,15 @@ const FeasibilityQueryPanel = () => {
             </div>
             <div className="flex flex-col h-full min-h-0 gap-4 py-4">
               <GlobalFilterPanel
-                onHandleWarning={handleWarning}
+                onHandleConfirmation={handleConfirmation}
                 hasNoTimeRestriction={hasNoTimeRestriction}
               />
-              <WarningModal
-                open={warningModal.open}
-                title={warningModal.title}
-                message={warningModal.message}
-                options={warningModal.options}
-                onClick={handleWarningChoice}
+              <ConfirmationModal
+                open={confirmationModal.open}
+                title={confirmationModal.title}
+                message={confirmationModal.message}
+                options={confirmationModal.options}
+                onClick={handleConfirmationChoice}
               />
               <div className="flex-1 min-h-0">
                 {inclusionCriteria.criteria.map((c, i) => (

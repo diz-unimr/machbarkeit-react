@@ -3,29 +3,30 @@
 
 import type { ReactNode } from "react";
 
-export type WarningChoice =
+export type ConfirmationChoice =
   | "cancel"
   | "confirm"
+  | "overwrite"
   | "delete"
   | "replace global"
   | "replace all";
 
-export type WarningOption = {
-  value: WarningChoice;
+export type ConfirmationOption = {
+  value: ConfirmationChoice;
   label: string;
   variant?: "primary" | "danger" | "secondary";
 };
 
-export type WarningConfig = {
+export type ConfirmationConfig = {
   title: string;
   message: ReactNode;
-  options: WarningChoice[];
+  options: ConfirmationChoice[];
 };
 
-export type WarningModalState = {
+export type ConfirmationModalState = {
   open: boolean;
   title?: string;
   message?: string;
-  options?: WarningOption[];
-  resolver?: (choice: WarningChoice) => void;
+  options?: ConfirmationOption[];
+  resolver?: (choice: ConfirmationChoice) => void;
 };

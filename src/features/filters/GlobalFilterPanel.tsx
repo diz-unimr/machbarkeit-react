@@ -12,26 +12,26 @@ import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
 import { buttonLabels, warningMessages } from "@/app/constants/uiTexts";
 
 export type GlobalFilterName = "timeRestriction";
-export type GlobalFilterWarning =
+export type GlobalFilterAction =
   | {
-      action: "update";
+      type: "update";
       filterName: GlobalFilterName;
       value: TimeRangeType["timeRestriction"] | null;
       hasLocalFilter: boolean;
     }
   | {
-      action: "delete";
+      type: "delete";
       filterName: GlobalFilterName;
     };
 
 type GlobalFilterPanelProps = {
   hasNoTimeRestriction?: boolean;
-  onHandleWarning: (warning: GlobalFilterWarning) => void;
+  onHandleConfirmation: (action: GlobalFilterAction) => void;
 };
 
 const GlobalFilterPanel = ({
   hasNoTimeRestriction = false,
-  onHandleWarning,
+  onHandleConfirmation,
 }: GlobalFilterPanelProps) => {
   const globalFilter = useFilterStore((s) => s.globalFilter);
   const editingFilters = useFilterStore((state) => state.editingFilters);
@@ -82,8 +82,8 @@ const GlobalFilterPanel = ({
 
     const hasLocalFilter = hasLocalTimeRestrictionFilter();
 
-    onHandleWarning({
-      action: "update",
+    onHandleConfirmation({
+      type: "update",
       filterName,
       value,
       hasLocalFilter,
@@ -134,8 +134,8 @@ const GlobalFilterPanel = ({
                   label={buttonLabels.delete}
                   type="tertiary"
                   onClick={() => {
-                    onHandleWarning({
-                      action: "delete",
+                    onHandleConfirmation({
+                      type: "delete",
                       filterName: "timeRestriction",
                     });
                   }}
