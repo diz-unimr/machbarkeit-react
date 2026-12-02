@@ -4,25 +4,25 @@
 import { Button } from "@components/ui/buttons/Button";
 import PopupModal from "./PopupModal";
 import type {
-  WarningChoice,
-  WarningConfig,
+  ConfirmationChoice,
+  ConfirmationConfig,
 } from "@/components/ui/modals/types";
 import { buttonLabels } from "@/app/constants/uiTexts";
 import { Fragment } from "react";
 
-type WarningModalProps = WarningConfig & {
+type ConfirmationModalProps = ConfirmationConfig & {
   open: boolean;
-  onClick: (choice: WarningChoice) => void;
+  onClick: (choice: ConfirmationChoice) => void;
 };
 
-export const WarningModal = ({
+export const ConfirmationModal = ({
   open,
   title,
   message,
   options,
   onClick,
-}: WarningModalProps) => {
-  const buttons: Record<WarningChoice, React.ReactNode> = {
+}: ConfirmationModalProps) => {
+  const buttons: Record<ConfirmationChoice, React.ReactNode> = {
     cancel: (
       <Button
         id="cancel-btn"
@@ -37,6 +37,15 @@ export const WarningModal = ({
         type="primary"
         label={buttonLabels.confirm.toLocaleUpperCase("de-DE")}
         onClick={() => onClick("confirm")}
+      />
+    ),
+    overwrite: (
+      <Button
+        id="overwrite-btn"
+        type="primary"
+        label={buttonLabels.overwrite.toLocaleUpperCase("de-DE")}
+        className="bg-red-800 text-white border-red-800 hover:bg-red-800"
+        onClick={() => onClick("overwrite")}
       />
     ),
     delete: (
