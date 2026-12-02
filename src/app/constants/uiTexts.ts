@@ -5,6 +5,7 @@ export const buttonLabels = {
   saveQuery: "Abfrage speichern",
   save: "Speichern",
   confirm: "Bestätigen",
+  overwrite: "Überschreiben",
   cancel: "Abbrechen",
   delete: "Löschen",
   edit: "Bearbeiten",
@@ -27,6 +28,7 @@ export const titleTexts = {
   savedQueriesCard: "Gespeicherte Abfragen",
   saveQuery: "Abfrage speichern",
   deleteQuery: "Abfrage löschen",
+  overwriteQuery: "Abfrage überschreiben?",
 } as const;
 
 export const subtitleTexts = {
@@ -51,6 +53,8 @@ export const validationMessages = {
   minGreaterThanMax:
     "Der minimale Wert muss kleiner als der maximale Wert sein.",
   minSelection: "Bitte wählen Sie mindestens einen Wert aus.",
+  nameRequired: "Bitte geben Sie einen Namen ein, um die Abfrage zu speichern.",
+  nameDuplicated: "Dieser Name ist bereits vorhanden.",
 } as const;
 
 export const warningMessages = {
@@ -58,8 +62,6 @@ export const warningMessages = {
   incompletedFilterAction: "Bitte bestätigen Sie den Filter",
   noTimeReference:
     "Für die ausgewählten Kriterien ist kein Zeitbezug verfügbar.",
-  nameRequired: "Bitte geben Sie einen Namen ein.",
-  nameDuplicated: "Dieser Name ist bereits vorhanden.",
 } as const;
 
 export const placeholderTexts = {
@@ -85,4 +87,5 @@ export const commonTexts = {
   min: "min",
   from: "von",
   to: "bis",
+  unnamedQuery: "Unbenannte Abfrage",
 } as const;
