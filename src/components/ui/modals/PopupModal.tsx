@@ -27,9 +27,11 @@ const PopupModal = ({
         header={title}
         subHeader={subtitle}
         headerClassName="text-2xl border-b-1 border-gray-300"
-        className="flex w-fit min-w-100 max-w-170"
+        className="flex w-fit min-w-100 max-w-150 px-7"
       >
-        <p className="mb-5 leading-relaxed whitespace-pre-line">{message}</p>
+        <p className="mt-2 mb-5 leading-relaxed whitespace-pre-line">
+          {message}
+        </p>
         <div className="flex gap-3 justify-center">{children}</div>
       </Card>
     </div>

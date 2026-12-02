@@ -11,7 +11,6 @@ export type ButtonProp = {
   isActive?: boolean;
   className?: string;
   onClick?: (id: string) => void;
-  /* onChange?: React.ChangeEventHandler<HTMLInputElement>; */
 };
 
 export const Button = ({
