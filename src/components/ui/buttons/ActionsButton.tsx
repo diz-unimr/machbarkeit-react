@@ -103,7 +103,7 @@ const ActionsButton = ({
             title={title}
             onClick={() => onClick?.()}
           >
-            <Icon size={15} strokeWidth={1.8} />
+            <Icon className="h-4 w-4" strokeWidth={1.8} />
           </button>
         ))}
       </div>

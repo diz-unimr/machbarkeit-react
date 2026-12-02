@@ -15,6 +15,7 @@ type CollapsibleProps = {
   isPanelExpanded: boolean;
   onToggleCriteriaPanel: () => void;
 };
+
 const CollapsiblePanel = ({
   icon,
   iconBg,
