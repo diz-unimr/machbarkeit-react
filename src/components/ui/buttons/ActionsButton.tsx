@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later */
 
 import {
   Play,
-  Pencil,
+  FilePen,
   Save,
   Trash,
   MoreHorizontal,
@@ -60,9 +60,9 @@ const ActionsButton = ({
       onClick: onEdit,
     },
     edit: {
-      label: "Bearbeiten",
-      title: "Bearbeiten",
-      icon: Pencil,
+      label: "Abfrage bearbeiten und starten",
+      title: "Abfrage bearbeiten und starten",
+      icon: FilePen,
       onClick: onEdit,
     },
     save: {
