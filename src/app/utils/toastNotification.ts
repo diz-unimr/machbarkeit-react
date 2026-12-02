@@ -6,17 +6,17 @@ import type { ReactNode } from "react";
 
 export const toastSuccess = (
   title: string,
-  description: string | ReactNode,
+  description?: string | ReactNode,
 ) => {
   toast.success(title, {
-    description: description,
+    description: description || "",
     duration: 4000,
   });
 };
 
-export const toastError = (title: string, description: string | ReactNode) => {
+export const toastError = (title: string, description?: string | ReactNode) => {
   toast.error(title, {
-    description: description,
+    description: description || "",
     duration: 4000,
   });
 };
