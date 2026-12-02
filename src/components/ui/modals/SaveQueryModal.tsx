@@ -4,32 +4,34 @@
 import { Button } from "@/components/ui/buttons/Button";
 import PopupModal from "@/components/ui/modals/PopupModal";
 import InputTextField from "@components/ui/inputs/InputTextField";
-import {
-  titleTexts,
-  subtitleTexts,
-  buttonLabels,
-  placeholderTexts,
-} from "@/app/constants/uiTexts";
-import { useState } from "react";
+import { buttonLabels, placeholderTexts } from "@/app/constants/uiTexts";
+import { useEffect, useState } from "react";
 
 type SaveQueryModalProps = {
+  title: string;
+  subtitle: string;
+  fileName?: string;
   open: boolean;
   onSaveFile?: (fileName: string) => void;
   onCancel: () => void;
 };
 
 const SaveQueryModal = ({
+  title,
+  subtitle,
+  fileName,
   open,
   onSaveFile,
   onCancel,
 }: SaveQueryModalProps) => {
   const [saveFileName, setSaveFileName] = useState<string>("");
+
+  useEffect(() => {
+    if (fileName) setSaveFileName(fileName);
+  }, [open, fileName]);
+
   return (
-    <PopupModal
-      open={open}
-      title={titleTexts.saveQuery}
-      subtitle={subtitleTexts.saveQuery}
-    >
+    <PopupModal open={open} title={title} subtitle={subtitle}>
       <div className="flex flex-col w-full gap-3">
         <InputTextField
           id="save-query-name"
