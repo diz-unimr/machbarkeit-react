@@ -10,4 +10,10 @@ export const uiMessages = {
       möchten?
     </span>
   ),
+  overwriteQuery: (name: string): ReactNode => (
+    <span>
+      Die gespeicherte Abfrage <strong>"{name}"</strong> existiert bereits.{" "}
+      <br /> Möchten Sie diese durch die aktuelle Abfrage ersetzen?
+    </span>
+  ),
 };
