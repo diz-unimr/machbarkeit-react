@@ -19,12 +19,13 @@ export type CriterionNode = {
 export type LogicOperator = "AND" | "OR";
 
 export type SelectedCriteria = {
+  name: string; 
   criteriaType: string;
   criteria: CriterionNode[];
   logics: LogicOperator[];
 };
 
-export type QueryCriterion = {
+export type FeasibilityQueryCriterion = {
   id: Criterion["id"];
   termCodes: Criterion["termCodes"];
   context: Criterion["context"];
@@ -37,6 +38,6 @@ export type QueryCriterion = {
 export type FeasibilityQueryData = {
   version: string;
   display: string;
-  inclusionCriteria?: QueryCriterion[][];
-  exclusionCriteria?: QueryCriterion[][];
+  inclusionCriteria?: FeasibilityQueryCriterion[][];
+  exclusionCriteria?: FeasibilityQueryCriterion[][];
 };
