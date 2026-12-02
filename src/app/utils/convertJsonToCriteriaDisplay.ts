@@ -15,6 +15,7 @@ const convertToCriteriaDisplay = async (uploadedData: FeasibilityQueryData) => {
   if (!uploadedData.inclusionCriteria) return null;
 
   const inclusionCriteria: SelectedCriteria = {
+    name: uploadedData.display || "",
     criteriaType: "inclusionCriteria",
     criteria: [],
     logics: [],
