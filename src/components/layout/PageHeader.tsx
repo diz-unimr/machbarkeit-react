@@ -17,7 +17,7 @@ const PageHeader = ({
   onBack,
 }: PageHeaderProps) => {
   return (
-    <div className="flex flex-col gap-3 px-4 pb-6 shrink-0">
+    <div className="relative z-20 flex flex-col gap-3 px-4 pb-6 shrink-0">
       {onBack && (
         <span
           onClick={onBack}
