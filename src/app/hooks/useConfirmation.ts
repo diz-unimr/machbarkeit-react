@@ -2,7 +2,10 @@
 SPDX-License-Identifier: AGPL-3.0-or-later */
 
 import { useState } from "react";
-import type { ConfirmationConfig, ConfirmationChoice } from "@components/ui/modals/types";
+import type {
+  ConfirmationConfig,
+  ConfirmationChoice,
+} from "@components/ui/modals/types";
 
 type ConfirmationModalState = ConfirmationConfig & {
   open: boolean;
@@ -10,18 +13,18 @@ type ConfirmationModalState = ConfirmationConfig & {
 };
 
 export const useConfirmation = () => {
-  const [confirmationModal, setConfirmationModal] = useState<ConfirmationModalState>({
-    open: false,
-    title: "",
-    message: "",
-    options: [],
-  });
+  const [confirmationModal, setConfirmationModal] =
+    useState<ConfirmationModalState>({
+      open: false,
+      title: "",
+      message: "",
+      options: [],
+    });
 
   const requestConfirmation = (
     config: ConfirmationConfig,
   ): Promise<ConfirmationChoice> => {
     return new Promise((resolve) => {
-      console.log("resolver", resolve);
       setConfirmationModal({
         ...config,
         open: true,
