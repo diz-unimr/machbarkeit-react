@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later */
 
 import type {
   FeasibilityQueryData,
-  QueryCriterion,
+  FeasibilityQueryCriterion,
   SelectedCriteria,
 } from "@/features/feasibility/feasibility-builder/types";
 import setCriterionContext from "./setCriterionContext";
@@ -13,13 +13,16 @@ import type {
 } from "@/features/filters/controls/types";
 import { buildAttributeFilters } from "@/features/filters/diagnosisFilterUtils";
 
-const createQueryData = (selectedCriteria: SelectedCriteria): FeasibilityQueryData | null => {
+const createQueryData = (
+  name: string,
+  selectedCriteria: SelectedCriteria,
+): FeasibilityQueryData | null => {
   if (!selectedCriteria?.criteria?.length) return null;
   const queryData: FeasibilityQueryData = {
     version: "1.0.0",
-    display: "Feasibility Query",
-    inclusionCriteria: [] as QueryCriterion[][],
-    exclusionCriteria: [] as QueryCriterion[][],
+    display: name,
+    inclusionCriteria: [] as FeasibilityQueryCriterion[][],
+    exclusionCriteria: [] as FeasibilityQueryCriterion[][],
   };
 
   const criteriaWithContext = selectedCriteria.criteria
@@ -77,7 +80,7 @@ const createQueryData = (selectedCriteria: SelectedCriteria): FeasibilityQueryDa
   };
 
   const logics = selectedCriteria.logics;
-  let group = [criteria] as QueryCriterion[];
+  let group = [criteria] as FeasibilityQueryCriterion[];
 
   for (let i = 0; i < logics.length; i++) {
     const criterion = criteriaWithAttributeFilters[i + 1]?.criterion;
