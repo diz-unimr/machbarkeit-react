@@ -14,7 +14,11 @@ import CollapsiblePanel from "@/components/ui/CollapsiblePanel";
 import { TableCell, TableHeader, TableRow } from "@/components/ui/QueryTable";
 import QueryDetails from "./QueryDetails";
 import { formatDateTime } from "@/app/utils/formatDateTime";
-import { commonTexts } from "@/app/constants/uiTexts";
+import {
+  commonTexts,
+  subtitleTexts,
+  titleTexts,
+} from "@/app/constants/uiTexts";
 
 type QueryJobsProps = {
   queryJobs: QueryJob[];
@@ -33,7 +37,7 @@ const QueryJobs = ({ queryJobs, onEdit, onSave }: QueryJobsProps) => {
       columnWidth: "minmax(0,2fr)",
       className:
         "min-w-0 max-w-[90%] text-left ml-2 lg:ml-6 2xl:ml-10 truncate",
-      render: (query: QueryJob) => query.name ?? `Abfrage ${query.id}`,
+      render: (query: QueryJob) => query.query.display ?? "",
     },
     {
       name: "Status",
@@ -106,13 +110,13 @@ const QueryJobs = ({ queryJobs, onEdit, onSave }: QueryJobsProps) => {
     {
       name: "Aktionen",
       showInRow: true,
-      columnWidth: "minmax(0,0.6fr)",
+      columnWidth: "minmax(0,0.8fr)",
       className: "justify-center",
       render: (queryJob: QueryJob) => {
         const queryReference: QueryReference = {
           type: "queryJob",
           id: queryJob.id,
-          name: queryJob.name,
+          name: queryJob.query.display || "",
           query: queryJob.query,
         };
         return (
@@ -141,8 +145,8 @@ const QueryJobs = ({ queryJobs, onEdit, onSave }: QueryJobsProps) => {
     <CollapsiblePanel
       icon={<Clock size={24} strokeWidth={2.5} color="#0A4CC5" />}
       iconBg="#DBEAFE"
-      title="Abfrageverlauf"
-      subtitle="Alle bisherigen Abfragen"
+      title={titleTexts.QueryJobsCard}
+      subtitle={subtitleTexts.QueryJobsCard}
       isPanelExpanded={isQueryJobsExpanded}
       onToggleCriteriaPanel={() => setIsQueryJobsExpanded((prev) => !prev)}
     >
