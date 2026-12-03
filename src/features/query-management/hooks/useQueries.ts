@@ -17,17 +17,21 @@ const useQueries = () => {
 
   useEffect(() => {
     const fetchQueries = async () => {
-      const [queryJobs, savedQueries] = await Promise.all([
-        getQueryJobs(),
-        getSavedQueries(),
-      ]);
+      try {
+        const [queryJobs, savedQueries] = await Promise.all([
+          getQueryJobs(),
+          getSavedQueries(),
+        ]);
 
-      if (queryJobs[0]) {
-        setQueryJobs(queryJobs[0]);
-      }
+        if (queryJobs[0]) {
+          setQueryJobs(queryJobs[0]);
+        }
 
-      if (savedQueries) {
-        setSavedQueries(savedQueries);
+        if (savedQueries) {
+          setSavedQueries(savedQueries);
+        }
+      } catch (error) {
+        console.error("Failed to fetch queries: ", error);
       }
     };
 
