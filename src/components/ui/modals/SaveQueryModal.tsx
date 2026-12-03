@@ -27,7 +27,7 @@ const SaveQueryModal = ({
   const [saveFileName, setSaveFileName] = useState<string>("");
 
   useEffect(() => {
-    if (fileName) setSaveFileName(fileName);
+    if (open) setSaveFileName(fileName?.trim() ?? "");
   }, [open, fileName]);
 
   return (
@@ -52,7 +52,7 @@ const SaveQueryModal = ({
             }}
           />
           <Button
-            isActive={saveFileName.length > 0}
+            isActive={saveFileName.trim().length > 0}
             id="confirm-save-btn"
             label={buttonLabels.save.toLocaleUpperCase("de-DE")}
             type="primary"
