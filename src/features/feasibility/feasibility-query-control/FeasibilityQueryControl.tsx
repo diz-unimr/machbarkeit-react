@@ -76,7 +76,8 @@ const FeasibilityQueryControl = ({
     startQuery(queryData);
   };
 
-  const handleSaveQuery = async (fileName: string) => {
+  const handleSaveQuery = async () => {
+    const fileName = queryName.trim() || commonTexts.unnamedQuery;
     const queryData = createQueryData(fileName, selectedInclusionCriteria);
     if (!queryData) return;
 
