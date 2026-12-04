@@ -3,6 +3,7 @@
 
 import { create } from "zustand";
 import type { QueryJob, SavedQuery } from "@/features/query-management/types";
+import type { FeasibilityQueryData } from "@/features/feasibility/feasibility-builder/types";
 
 type QueryManagementStore = {
   queryJobs: QueryJob[];
@@ -10,9 +11,9 @@ type QueryManagementStore = {
 
   setQueryJobs: (queryJobs: QueryJob[]) => void;
   setSavedQueries: (savedQueries: SavedQuery[]) => void;
-  addSavedQuery: (savedQuery: SavedQuery) => void;
+  addSavedQuery: (id: string, queryData: FeasibilityQueryData) => void;
   updateSavedQueryName: (id: string, newName: string) => void;
-  updateSavedQueryDetail: (updatedQuery: SavedQuery) => void;
+  updateSavedQueryDetail: (id: string, queryData: FeasibilityQueryData) => void;
   removeSavedQuery: (queryId: string) => void;
 };
 
@@ -24,20 +25,43 @@ const useQueryManagementStore = create<QueryManagementStore>((set) => ({
 
   setSavedQueries: (savedQueries) => set({ savedQueries }),
 
-  addSavedQuery: (savedQuery) =>
-    set((state) => ({ savedQueries: [...state.savedQueries, savedQuery] })),
+  addSavedQuery: (id, queryData) =>
+    set((state) => {
+      const newSavedQuery: SavedQuery = {
+        id,
+        query: queryData,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      return { savedQueries: [...state.savedQueries, newSavedQuery] };
+    }),
 
   updateSavedQueryName: (id, newName) =>
     set((state) => ({
       savedQueries: state.savedQueries.map((query) =>
-        query.id === id ? { ...query, name: newName } : query,
+        query.id === id
+          ? {
+              ...query,
+              query: {
+                ...query.query,
+                display: newName,
+              },
+              updatedAt: new Date().toISOString(),
+            }
+          : query,
       ),
     })),
 
-  updateSavedQueryDetail: (updatedQuery) =>
+  updateSavedQueryDetail: (id, queryData) =>
     set((state) => ({
       savedQueries: state.savedQueries.map((q) =>
-        q.id === updatedQuery.id ? updatedQuery : q,
+        q.id === id
+          ? {
+              ...q,
+              query: queryData,
+              updatedAt: new Date().toISOString(),
+            }
+          : q,
       ),
     })),
 
