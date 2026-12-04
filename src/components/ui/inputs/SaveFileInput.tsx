@@ -3,12 +3,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later */
 
 type SaveFileInputProps = {
   newName: string;
-  setNewName: (name: string) => void;
+  handleNameChange: (name: string) => void;
   errorMessage?: string;
 };
 const SaveFileInput = ({
   newName,
-  setNewName,
+  handleNameChange,
   errorMessage,
 }: SaveFileInputProps) => {
   return (
@@ -16,7 +16,7 @@ const SaveFileInput = ({
       <input
         type="text"
         value={newName}
-        onChange={(e) => setNewName(e.target.value)}
+        onChange={(e) => handleNameChange(e.target.value)}
         autoFocus
         className="h-10! min-w-0 flex shrink-0 border rounded px-2 text-sm leading-normal"
       />
