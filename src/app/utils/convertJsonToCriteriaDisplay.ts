@@ -49,7 +49,7 @@ const convertToCriteriaDisplay = async (uploadedData: FeasibilityQueryData) => {
       if ("isLocalFilter" in c) {
         next.isLocalFilter = c.isLocalFilter;
       }
-      if ("attributeFilters" in c) {
+      if ("attributeFilters" in c && c.attributeFilters) {
         const conceptAttr = c.attributeFilters?.find(
           (attr) => attr.type === "concept",
         );
