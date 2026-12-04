@@ -33,7 +33,11 @@ const createQueryData = (
     .filter((c) => c !== undefined);
 
   const criteriaWithAttributeFilters = criteriaWithContext.map((c) => {
-    if (!c.criterion.attributeFilters) return c;
+    if (
+      !c.criterion.attributeFilters ||
+      c.criterion.attributeFilters.length === 0
+    )
+      return c;
 
     const attributeFilters = buildAttributeFilters(c.criterion);
 
