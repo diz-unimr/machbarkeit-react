@@ -3,17 +3,17 @@
 
 import useQueryManagementStore from "../store/query-management-store";
 
-const isDuplicateSavedName = (newName: string, excludeId?: string) => {
+const findDuplicateSavedQueryId = (newName: string, excludeId?: string) => {
   const savedQueries = useQueryManagementStore.getState().savedQueries;
 
   const normalizedName = newName.trim().toLowerCase();
-  if (!normalizedName) return false;
+  if (!normalizedName) return undefined;
 
-  return savedQueries.some(
+  return savedQueries.find(
     (savedQuery) =>
       savedQuery.id !== excludeId &&
       savedQuery.query.display.trim().toLowerCase() === normalizedName,
-  );
+  )?.id;
 };
 
-export default isDuplicateSavedName;
+export default findDuplicateSavedQueryId;
