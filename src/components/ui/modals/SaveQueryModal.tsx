@@ -12,7 +12,7 @@ type SaveQueryModalProps = {
   subtitle: string;
   fileName?: string;
   open: boolean;
-  onSaveFile?: (fileName: string) => void;
+  onSaveFile?: (fileName: string) => Promise<boolean>;
   onCancel: () => void;
 };
 
@@ -56,9 +56,12 @@ const SaveQueryModal = ({
             id="confirm-save-btn"
             label={buttonLabels.save.toLocaleUpperCase("de-DE")}
             type="primary"
-            onClick={() => {
-              onSaveFile?.(saveFileName);
-              setSaveFileName("");
+            onClick={async () => {
+              const success = await onSaveFile?.(saveFileName);
+
+              if (success) {
+                setSaveFileName("");
+              }
             }}
           />
         </div>
