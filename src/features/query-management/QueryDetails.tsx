@@ -34,7 +34,7 @@ const QueryDetails = <T extends { id: string }>({
                         <p className="text-sm text-gray-500">
                           {attribute.name}
                         </p>
-                        <div className="pl-2 wrap-break-word font-medium">
+                        <div className="wrap-break-word font-medium">
                           {attribute.renderDetail
                             ? attribute.renderDetail(queryDetails)
                             : attribute.render(queryDetails)}
