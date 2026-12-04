@@ -10,13 +10,24 @@ import type {
   SelectedCriteria,
 } from "@/features/feasibility/feasibility-builder/types";
 import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
-import { buttonLabels } from "@/app/constants/uiTexts";
+import {
+  buttonLabels,
+  commonTexts,
+  validationMessages,
+} from "@/app/constants/uiTexts";
 import { useFeasibilityQuery } from "@/app/hooks/useFeasibilityQuery";
 import { useResetQueryData } from "@/app/hooks/useResetQueryData";
 import { getIncompleteFilterCount } from "@/app/utils/getIncompleteFilterCount";
 import useFilterStore from "@/app/store/filter-store";
-import SaveQueryModal from "../SaveQueryModal";
-import { toast } from "sonner";
+import useFeasibilityQueryStore from "@/app/store/feasibility-query-store";
+import { toastError, toastSuccess } from "@/app/utils/toastNotification";
+import { toastMessages } from "@/app/constants/toastMessages";
+import { CircleAlert } from "lucide-react";
+import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
+import { useConfirmation } from "@/app/hooks/useConfirmation";
+import useSavedQueries from "@/app/hooks/useSavedQueries";
+import { useConfirmDuplicateName } from "@/app/hooks/useConfirmDuplicateName";
+// import { CircleAlert } from "lucide-react";
 
 const FeasibilityQueryControl = ({
   completedFilter,
@@ -24,68 +35,94 @@ const FeasibilityQueryControl = ({
 }: {
   completedFilter: boolean;
   createQueryData: (
+    name: string,
     selectedCriteria: SelectedCriteria,
   ) => FeasibilityQueryData | null;
 }) => {
-  const [saveModalOpen, setSaveModalOpen] = useState<boolean>(false);
-  const [queryName, setQueryName] = useState<string>("");
-
-  const { isQueryRunning, startQuery, stopQuery } = useFeasibilityQuery();
-
   const { resetQueryData } = useResetQueryData();
+  const { startQuery, stopQuery } = useFeasibilityQuery();
   const editingFilters = useFilterStore((s) => s.editingFilters);
+  const { confirmationModal, requestConfirmation, handleConfirmationChoice } =
+    useConfirmation();
+  const { confirmDuplicateName } = useConfirmDuplicateName(requestConfirmation);
+  const { saveQuery } = useSavedQueries();
+
   const selectedInclusionCriteria = useSelectedCriteriaStore(
     (s) => s.selectedInclusionCriteria,
   );
+
+  const [queryName, setQueryName] = useState<string>(
+    selectedInclusionCriteria.name || "",
+  );
+  const [isButtonHovered, setIsButtonHovered] = useState(false);
+
+  const isQueryRunning = useFeasibilityQueryStore((s) => s.isQueryRunning);
+
   const incompleteFilterCount = getIncompleteFilterCount({
     scope: "all",
     editingFilters: editingFilters,
     criteria: selectedInclusionCriteria.criteria,
   });
 
-  const toggleQuery = async () => {
+  const toggleQuery = async (name: string) => {
     if (isQueryRunning) {
       // Stop Query
       stopQuery();
       return;
     }
     // Start Query
-    const queryData = createQueryData(selectedInclusionCriteria);
+    const queryData = createQueryData(name, selectedInclusionCriteria);
     if (!queryData) return;
     startQuery(queryData);
   };
 
-  const saveQuery = (fileName: string) => {
-    const queryData = createQueryData(selectedInclusionCriteria);
-    setQueryName(fileName);
-
+  const handleSaveQuery = async (fileName: string) => {
+    const queryData = createQueryData(fileName, selectedInclusionCriteria);
     if (!queryData) return;
-  };
 
-  const handleSaveQuery = async () => {
+    setQueryName(fileName.trim() || commonTexts.unnamedQuery);
+
     try {
-      await saveQuery(queryName);
+      const result = await saveQuery(fileName, queryData, confirmDuplicateName);
 
-      toast.success("Abfrage erfolgreich gespeichert", {
-        description: `Die Abfrage "${queryName}" wurde erfolgreich gespeichert.`,
-        duration: 4000,
-      });
+      if (!result.success) {
+        if (result.error === "NAME_REQUIRED") {
+          console.error("Query name is required.");
+          return;
+        }
+        if (result.error === "CANCELLED") {
+          return;
+        }
+      }
+
+      toastSuccess(
+        toastMessages.success.saveQueryTitle,
+        toastMessages.success.saveQueryDescription(fileName),
+      );
     } catch (_error) {
-      toast.error("Abfrage konnte nicht gespeichert werden", {
-        description: "Bitte versuchen Sie es erneut.",
-        duration: 4000,
-      });
+      toastError(
+        toastMessages.error.saveQueryTitle,
+        toastMessages.error.saveQueryDescription,
+      );
     }
   };
+
+  const isButtonActive =
+    incompleteFilterCount === 0 &&
+    selectedInclusionCriteria.criteria.length > 0;
 
   useEffect(() => {
     resetQueryData();
   }, []);
 
+  useEffect(() => {
+    setQueryName(selectedInclusionCriteria.name || "");
+  }, [selectedInclusionCriteria.name]);
+
   return (
     <div className="flex h-15 bg-white border-b-[1.5px] border-(--color-border)">
       <div className="flex w-full max-w-240 justify-between items-center m-auto px-8">
-        <div className="flex flex-col w-full h-9 px-2">
+        <div className="relative flex flex-col w-full min-h-9 px-2">
           <input
             onChange={(e) => {
               setQueryName(e.target.value);
@@ -94,24 +131,31 @@ const FeasibilityQueryControl = ({
             type="text"
             value={queryName}
             placeholder="Abfragename ( z.B. Diabetes Typ 2 )"
-            className="min-w-20 w-full h-full truncate rounded-md! border! border-[#D8DFE4]! outline-0 px-3 text-sm"
+            className="min-w-20 w-full h-full shrink-0 truncate rounded-md! border! border-[#D8DFE4]! outline-0 px-3 text-sm"
           />
+          {isButtonHovered && isButtonActive && !queryName.trim() && (
+            <span className="absolute top-full left-2 flex gap-1 bg-white text-red-500 text-xs pl-2 mt-1 items-center">
+              <CircleAlert className="h-3.5 w-3.5" color="#fb2c36" />{" "}
+              {validationMessages.nameRequired}
+            </span>
+          )}
         </div>
         <ButtonContainer className="p-0">
-          <Button
-            id={"save-query"}
-            label={buttonLabels.saveQuery}
-            type="secondary"
-            className="m-0! font-medium!"
-            isActive={
-              incompleteFilterCount === 0 &&
-              selectedInclusionCriteria.criteria.length > 0
-            }
-            onClick={() => {
-              if (!queryName) setSaveModalOpen(true);
-              else handleSaveQuery();
-            }}
-          />
+          <div className="relative inline-flex group">
+            <span
+              onMouseEnter={() => setIsButtonHovered(true)}
+              onMouseLeave={() => setIsButtonHovered(false)}
+            >
+              <Button
+                id={"save-query"}
+                label={buttonLabels.saveQuery}
+                type="secondary"
+                className="m-0! font-medium!"
+                isActive={isButtonActive && !!queryName.trim()}
+                onClick={handleSaveQuery}
+              />
+            </span>
+          </div>
           <Button
             id="start-query"
             type="primary"
@@ -121,19 +165,20 @@ const FeasibilityQueryControl = ({
             isActive={
               completedFilter && selectedInclusionCriteria.criteria.length > 0
             }
-            onClick={toggleQuery}
+            onClick={() => {
+              const name = queryName.trim() || commonTexts.unnamedQuery;
+              if (!queryName.trim()) setQueryName(name);
+              toggleQuery(name);
+            }}
           />
         </ButtonContainer>
-        {(!queryName || queryName.length < 1) && (
-          <SaveQueryModal
-            open={saveModalOpen}
-            onSaveFile={(fileName) => {
-              saveQuery(fileName);
-              setSaveModalOpen(false);
-            }}
-            onCancel={() => setSaveModalOpen(false)}
-          />
-        )}
+        <ConfirmationModal
+          open={confirmationModal.open}
+          title={confirmationModal.title}
+          message={confirmationModal.message}
+          options={confirmationModal.options}
+          onClick={handleConfirmationChoice}
+        />
       </div>
     </div>
   );

@@ -7,7 +7,7 @@ import { type Criterion } from "@/app/types/ontologyTypes";
 import ArrowButton from "@components/ui/buttons/ArrowButton";
 import { DRAG_DATA_FORMATS } from "@app/constants/dragTypes";
 import dragHandleIcon from "@assets/drag-handle-icon.svg";
-import { getModuleName } from "@/app/utils/moduleUtils";
+// import { getModuleName } from "@/app/utils/moduleUtils";
 
 type TreeItemProps = {
   criterion: Criterion;
@@ -35,7 +35,7 @@ const TreeItem = ({
     event.dataTransfer.effectAllowed = "copy";
   };
 
-  const moduleName = getModuleName(criterion.moduleId);
+  // const moduleName = getModuleName(criterion.moduleId);
 
   return (
     <div
@@ -80,10 +80,10 @@ const TreeItem = ({
           />
         </div>
       </div>
-      {criterion.selectable &&
+      {/* {criterion.selectable &&
         (moduleName === "Laboruntersuchung" || moduleName === "Vitaldaten") && (
           <span className="pt-1 text-xs text-gray-400">ug/mL</span>
-        )}
+        )} */}
     </div>
   );
 };
