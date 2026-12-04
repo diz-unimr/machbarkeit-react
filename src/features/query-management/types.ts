@@ -17,7 +17,6 @@ export type QueryJob = {
 
 export type SavedQuery = {
   id: string;
-  name: string;
   createdAt: string;
   updatedAt: string;
   query: FeasibilityQueryData;
@@ -27,20 +26,20 @@ export type QueryReference =
   | {
       type: "queryJob";
       id: string;
-      name?: string;
+      name: string;
       query: FeasibilityQueryData;
     }
   | {
       type: "savedQuery";
       id: string;
-      name?: string;
-      query?: FeasibilityQueryData;
+      name: string;
+      query: FeasibilityQueryData;
     }
   | {
       type: "draftQuery";
       id: string;
-      name?: string;
-      query?: FeasibilityQueryData;
+      name: string;
+      query: FeasibilityQueryData;
     };
 
 export type Attribute<T> = {
