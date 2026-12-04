@@ -8,16 +8,14 @@ import type {
 import convertToCriteriaDisplay from "./convertJsonToCriteriaDisplay";
 import useFilterStore from "../store/filter-store";
 
-const handleSelectedQuery = async (
-  queryFile: FeasibilityQueryData,
+const loadSelectedQuery = async (
+  queryData: FeasibilityQueryData,
   setSelectedCriteria: (criteria: SelectedCriteria) => void,
 ) => {
   const updateGlobalFilter = useFilterStore.getState().updateGlobalFilter;
 
-  // if (!queryFile) return;
-
   try {
-    const inclusionCriteria = await convertToCriteriaDisplay(queryFile);
+    const inclusionCriteria = await convertToCriteriaDisplay(queryData);
 
     if (inclusionCriteria) {
       // check if any global filter
@@ -40,4 +38,4 @@ const handleSelectedQuery = async (
   }
 };
 
-export default handleSelectedQuery;
+export default loadSelectedQuery;
