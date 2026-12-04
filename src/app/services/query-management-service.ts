@@ -3,6 +3,7 @@
 
 import axios, { AxiosError } from "axios";
 import type { QueryJob, SavedQuery } from "@/features/query-management/types";
+import type { FeasibilityQueryData } from "@/features/feasibility/feasibility-builder/types";
 
 export const getQueryJobs = async (): Promise<
   [QueryJob[] | null, string | null]
@@ -23,8 +24,6 @@ export const getQueryJobs = async (): Promise<
     }
   } catch (error) {
     if ((error as AxiosError).response) {
-      errorMessage = ((error as AxiosError).response!.data as { error: string })
-        .error;
       errorMessage = error ? "Found some error!" : null;
     }
   }
@@ -36,26 +35,52 @@ export const getSavedQueries = async (): Promise<SavedQuery[] | null> => {
   return results;
 };
 
-export const deleteSavedQuery = async (
+export const createSavedQuery = async (
   id: string,
-): Promise<[boolean, string | null]> => {
-  try {
-    await axios.delete(
-      `${import.meta.env.VITE_BACKEND_API_BASE}/feasibility/request/${id}`,
-      {
-        withCredentials: true,
-      },
-    );
+  queryData: FeasibilityQueryData,
+): Promise<void> => {
+  await axios.post(
+    `${import.meta.env.VITE_BACKEND_API_BASE}/feasibility/request`, // url korrigieren
+    {
+      withCredentials: true,
+      id: id,
+      query: queryData,
+    },
+  );
+};
 
-    return [true, null];
-  } catch (error) {
-    const axiosError = error as AxiosError<{ error?: string }>;
+export const renameSavedQuery = async (
+  id: string,
+  newName: string,
+): Promise<void> => {
+  await axios.patch(
+    `${import.meta.env.VITE_BACKEND_API_BASE}/feasibility/request/${id}`, // url korrigieren
+    {
+      withCredentials: true,
+      name: newName, // input
+    },
+  );
+};
 
-    return [
-      false,
-      axiosError.response?.data?.error ??
-        axiosError.message ??
-        "Failed to delete saved query.",
-    ];
-  }
+export const updateSavedQuery = async (
+  id: string,
+  queryData: FeasibilityQueryData,
+): Promise<void> => {
+  // update saved query
+  await axios.patch(
+    `${import.meta.env.VITE_BACKEND_API_BASE}/feasibility/request/${id}`, // url korrigieren
+    {
+      withCredentials: true,
+      query: queryData, // input
+    },
+  );
+};
+
+export const deleteSavedQuery = async (id: string): Promise<void> => {
+  await axios.delete(
+    `${import.meta.env.VITE_BACKEND_API_BASE}/feasibility/request/${id}`,
+    {
+      withCredentials: true,
+    },
+  );
 };
