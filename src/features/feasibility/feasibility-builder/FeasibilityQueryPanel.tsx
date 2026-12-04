@@ -47,7 +47,9 @@ const FeasibilityQueryPanel = () => {
   const { confirmationModal, requestConfirmation, handleConfirmationChoice } =
     useConfirmation();
 
-  const getConfirmationConfig = (action: GlobalFilterAction): ConfirmationConfig => {
+  const getConfirmationConfig = (
+    action: GlobalFilterAction,
+  ): ConfirmationConfig => {
     if (action.type === "delete") {
       return {
         title: titleTexts.deleteGlobalFilter,
