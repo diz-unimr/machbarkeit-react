@@ -21,7 +21,7 @@ const getModules = async (): Promise<Module[] | null> => {
     return modules;
   } catch (_error) {
     // todo: error handling
-    await login();
+    // await login();
     return null;
   }
 };

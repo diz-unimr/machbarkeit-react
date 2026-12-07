@@ -19,7 +19,7 @@ export const getConcept = async (id: string): Promise<Criterion | null> => {
   } catch (error) {
     // todo: error handling
     console.log(error);
-    await login();
+    // await login();
     return null;
   }
 };
