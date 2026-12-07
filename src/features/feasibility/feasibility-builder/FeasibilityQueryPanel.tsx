@@ -2,26 +2,26 @@
 SPDX-License-Identifier: AGPL-3.0-or-later */
 
 import { useMemo, useState } from "react";
-import Card from "@/components/ui/Card";
-import type { SelectedCriteria } from "./types";
+import warningIcon from "@assets/warning-icon.svg";
 import FeasibilityQueryControl from "../feasibility-query-control/FeasibilityQueryControl";
 import FeasibilityCriteriaPanel from "./FeasibilityCriteriaPanel";
+import GlobalFilterPanel from "@/features/filters/GlobalFilterPanel";
+import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
+import Card from "@/components/ui/Card";
+import type { GlobalFilterAction } from "@/features/filters/GlobalFilterPanel";
+import type { ConfirmationConfig } from "@/components/ui/modals/types";
+import type { SelectedCriteria } from "./types";
+import { useConfirmation } from "@/app/hooks/useConfirmation";
 import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
 import useFilterStore from "@/app/store/filter-store";
-import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
-import createQueryData from "@/app/utils/createQueryData";
-import warningIcon from "@assets/warning-icon.svg";
 import {
   warningMessages,
   commonTexts,
   titleTexts,
   confirmationMessages,
 } from "@/app/constants/uiTexts";
+import createQueryData from "@/app/utils/createQueryData";
 import { getIncompleteFilterCount } from "@/app/utils/getIncompleteFilterCount";
-import type { GlobalFilterAction } from "@/features/filters/GlobalFilterPanel";
-import GlobalFilterPanel from "@/features/filters/GlobalFilterPanel";
-import type { ConfirmationConfig } from "@/components/ui/modals/types";
-import { useConfirmation } from "@/app/hooks/useConfirmation";
 
 const FeasibilityQueryPanel = () => {
   const [inclusionCriteria, setInclusionCriteria] = useState<SelectedCriteria>({

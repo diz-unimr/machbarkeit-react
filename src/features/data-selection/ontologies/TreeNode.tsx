@@ -2,9 +2,8 @@
 	SPDX-License-Identifier: AGPL-3.0-or-later */
 
 import { useState } from "react";
-import { type Criterion } from "@/app/types/ontologyTypes";
-
 import TreeItem from "./TreeItem";
+import { type Criterion } from "@/app/types/ontologyTypes";
 
 type TreeNodeProps = {
   criterion: Criterion;

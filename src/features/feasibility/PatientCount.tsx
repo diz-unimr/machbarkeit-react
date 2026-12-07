@@ -1,9 +1,9 @@
 /* SPDX-FileCopyrightText: Nattika Jugkaeo <nattika.jugkaeo@uni-marburg.de>
 SPDX-License-Identifier: AGPL-3.0-or-later */
 
-import { resultTexts } from "@/app/constants/uiTexts";
-import useFeasibilityQueryStore from "@/app/store/feasibility-query-store";
 import loadingSpinnerIcon from "@assets/loading_spinner.svg";
+import useFeasibilityQueryStore from "@/app/store/feasibility-query-store";
+import { resultTexts } from "@/app/constants/uiTexts";
 
 const PatientCount = () => {
   const patientCount = useFeasibilityQueryStore((s) => s.patientCount);

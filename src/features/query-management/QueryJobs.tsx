@@ -3,22 +3,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later */
 
 import { useState } from "react";
 import { Clock } from "lucide-react";
+import CollapsiblePanel from "@/components/ui/CollapsiblePanel";
+import { TableCell, TableHeader, TableRow } from "@/components/ui/QueryTable";
 import ActionsButton from "@components/ui/buttons/ActionsButton";
 import type {
   Attribute,
   QueryReference,
   QueryJob,
 } from "@/features/query-management/types";
-import { queryJobStatusMessages } from "@app/constants/httpStatusMessages";
-import CollapsiblePanel from "@/components/ui/CollapsiblePanel";
-import { TableCell, TableHeader, TableRow } from "@/components/ui/QueryTable";
 import QueryDetails from "./QueryDetails";
-import { formatDateTime } from "@/app/utils/formatDateTime";
 import {
   commonTexts,
   subtitleTexts,
   titleTexts,
 } from "@/app/constants/uiTexts";
+import { queryJobStatusMessages } from "@app/constants/httpStatusMessages";
+import { formatDateTime } from "@/app/utils/formatDateTime";
 
 type QueryJobsProps = {
   queryJobs: QueryJob[];

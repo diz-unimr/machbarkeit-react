@@ -1,14 +1,14 @@
 /* SPDX-FileCopyrightText: Nattika Jugkaeo <nattika.jugkaeo@uni-marburg.de>
 SPDX-License-Identifier: AGPL-3.0-or-later */
 
-import useCriteriaDnD from "./hooks/useCriteriaDnD";
 import FeasibilityCriteriaSortableList from "./FeasibilityCriteriaSortableList";
-import type { SelectedCriteria } from "./types";
 import Card from "@/components/ui/Card";
+import { Button } from "@/components/ui/buttons/Button";
+import type { SelectedCriteria } from "./types";
+import { useFeasibilityQuery } from "@/app/hooks/useFeasibilityQuery";
+import useCriteriaDnD from "./hooks/useCriteriaDnD";
 import { useSelectedCriteriaStore } from "@app/store/selected-criteria-store";
 import { buttonLabels } from "@/app/constants/uiTexts";
-import { Button } from "@/components/ui/buttons/Button";
-import { useFeasibilityQuery } from "@/app/hooks/useFeasibilityQuery";
 
 type FeasibilityCriteriaPanelProps = {
   label: string;

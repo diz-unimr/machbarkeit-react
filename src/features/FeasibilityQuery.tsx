@@ -6,8 +6,8 @@ import DataSelectionPanel from "./data-selection/DataSelectionPanel";
 import FeasibilityQueryPanel from "./feasibility/feasibility-builder/FeasibilityQueryPanel";
 import PageSection from "@/components/layout/PageSection";
 import PageHeader from "@/components/layout/PageHeader";
-import { useResetQueryData } from "@/app/hooks/useResetQueryData";
 import PatientCount from "./feasibility/PatientCount";
+import { useResetQueryData } from "@/app/hooks/useResetQueryData";
 
 type FeasibilityQueryProps = {
   onBack: () => void;

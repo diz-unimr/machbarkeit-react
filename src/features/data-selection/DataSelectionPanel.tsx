@@ -2,11 +2,11 @@
 SPDX-License-Identifier: AGPL-3.0-or-later */
 
 import { useState } from "react";
-import sidebarCollapse from "@assets/sidebar-arrow.svg";
-import ArrowButton from "@components/ui/buttons/ArrowButton";
-import type { Module } from "@/app/types/ontologyTypes";
 import ModulesPanel from "./modules/ModulesPanel";
 import OntologyTreePanel from "./ontologies/OntologyTreePanel";
+import ArrowButton from "@components/ui/buttons/ArrowButton";
+import sidebarCollapse from "@assets/sidebar-arrow.svg";
+import type { Module } from "@/app/types/ontologyTypes";
 
 type DataSelectionProps = {
   onToggle: (expandedState: boolean) => void;

@@ -5,22 +5,22 @@ import { useState } from "react";
 import QueryJobs from "./QueryJobs";
 import useQueries from "@features/query-management/hooks/useQueries";
 import SavedQueries from "./SavedQueries";
-import handleSelectedQuery from "@/app/utils/loadSelectedQuery";
-import type { QueryReference, SavedQuery } from "./types";
-import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
-import { useFeasibilityQuery } from "@/app/hooks/useFeasibilityQuery";
-import { titleTexts, subtitleTexts } from "@/app/constants/uiTexts";
-import { uiMessages } from "@/app/constants/uiMessages";
+import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
 import SaveQueryModal from "@/components/ui/modals/SaveQueryModal";
-import { toastError, toastSuccess } from "@/app/utils/toastNotification";
+import type { ConfirmationConfig } from "@/components/ui/modals/types";
+import type { QueryReference, SavedQuery } from "./types";
 import useSavedQueries, {
   type RenameResult,
 } from "@/app/hooks/useSavedQueries";
-import { toastMessages } from "@/app/constants/toastMessages";
-import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
-import type { ConfirmationConfig } from "@/components/ui/modals/types";
 import { useConfirmation } from "@/app/hooks/useConfirmation";
 import { useConfirmDuplicateName } from "@/app/hooks/useConfirmDuplicateName";
+import { useFeasibilityQuery } from "@/app/hooks/useFeasibilityQuery";
+import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
+import { titleTexts, subtitleTexts } from "@/app/constants/uiTexts";
+import { uiMessages } from "@/app/constants/uiMessages";
+import { toastMessages } from "@/app/constants/toastMessages";
+import { toastError, toastSuccess } from "@/app/utils/toastNotification";
+import handleSelectedQuery from "@/app/utils/loadSelectedQuery";
 
 type QueryManagementPanelProps = {
   onFeasibility: () => void;

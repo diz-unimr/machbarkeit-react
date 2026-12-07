@@ -2,11 +2,11 @@
 	SPDX-License-Identifier: AGPL-3.0-or-later */
 
 import { useEffect } from "react";
-import useQueryManagementStore from "@app/store/query-management-store";
 import {
   getQueryJobs,
   getSavedQueries,
 } from "@app/services/query-management-service";
+import useQueryManagementStore from "@app/store/query-management-store";
 
 const useQueries = () => {
   const queryJobs = useQueryManagementStore((s) => s.queryJobs);

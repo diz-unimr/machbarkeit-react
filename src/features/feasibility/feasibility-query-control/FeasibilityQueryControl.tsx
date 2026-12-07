@@ -3,31 +3,30 @@
 SPDX-License-Identifier: AGPL-3.0-or-later */
 
 import { useEffect, useState } from "react";
+import { CircleAlert } from "lucide-react";
 import { Button } from "@components/ui/buttons/Button";
 import ButtonContainer from "@components/ui/buttons/ฺButtonContainer";
+import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
 import type {
   FeasibilityQueryData,
   SelectedCriteria,
 } from "@/features/feasibility/feasibility-builder/types";
+import { useFeasibilityQuery } from "@/app/hooks/useFeasibilityQuery";
+import { useResetQueryData } from "@/app/hooks/useResetQueryData";
+import { useConfirmation } from "@/app/hooks/useConfirmation";
+import useSavedQueries from "@/app/hooks/useSavedQueries";
+import { useConfirmDuplicateName } from "@/app/hooks/useConfirmDuplicateName";
+import useFilterStore from "@/app/store/filter-store";
 import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
+import useFeasibilityQueryStore from "@/app/store/feasibility-query-store";
 import {
   buttonLabels,
   commonTexts,
   validationMessages,
 } from "@/app/constants/uiTexts";
-import { useFeasibilityQuery } from "@/app/hooks/useFeasibilityQuery";
-import { useResetQueryData } from "@/app/hooks/useResetQueryData";
-import { getIncompleteFilterCount } from "@/app/utils/getIncompleteFilterCount";
-import useFilterStore from "@/app/store/filter-store";
-import useFeasibilityQueryStore from "@/app/store/feasibility-query-store";
-import { toastError, toastSuccess } from "@/app/utils/toastNotification";
 import { toastMessages } from "@/app/constants/toastMessages";
-import { CircleAlert } from "lucide-react";
-import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
-import { useConfirmation } from "@/app/hooks/useConfirmation";
-import useSavedQueries from "@/app/hooks/useSavedQueries";
-import { useConfirmDuplicateName } from "@/app/hooks/useConfirmDuplicateName";
-// import { CircleAlert } from "lucide-react";
+import { getIncompleteFilterCount } from "@/app/utils/getIncompleteFilterCount";
+import { toastError, toastSuccess } from "@/app/utils/toastNotification";
 
 const FeasibilityQueryControl = ({
   completedFilter,
@@ -40,8 +39,9 @@ const FeasibilityQueryControl = ({
   ) => FeasibilityQueryData | null;
 }) => {
   const { resetQueryData } = useResetQueryData();
-  const { startQuery, stopQuery } = useFeasibilityQuery();
+  const { startQuery, stopQuery, clearRunningQuery } = useFeasibilityQuery();
   const editingFilters = useFilterStore((s) => s.editingFilters);
+  const globalFilter = useFilterStore((s) => s.globalFilter);
   const { confirmationModal, requestConfirmation, handleConfirmationChoice } =
     useConfirmation();
   const { confirmDuplicateName } = useConfirmDuplicateName(requestConfirmation);
@@ -119,6 +119,10 @@ const FeasibilityQueryControl = ({
   useEffect(() => {
     setQueryName(selectedInclusionCriteria.name || "");
   }, [selectedInclusionCriteria.name]);
+
+  useEffect(() => {
+    clearRunningQuery();
+  }, [selectedInclusionCriteria, globalFilter]);
 
   return (
     <div className="flex h-15 bg-white border-b-[1.5px] border-(--color-border)">

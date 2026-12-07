@@ -1,12 +1,12 @@
 /* SPDX-FileCopyrightText: Nattika Jugkaeo <nattika.jugkaeo@uni-marburg.de>
 	SPDX-License-Identifier: AGPL-3.0-or-later */
 
+import { useEffect, useState } from "react";
 import TreePanel from "./TreePanel";
 import TreeNode from "./TreeNode";
-import { type Module } from "@/app/types/ontologyTypes";
-import { useEffect, useState } from "react";
-import useOntologies from "@/app/hooks/ontologies/useOntologies";
 import InputTextField from "@components/ui/inputs/InputTextField";
+import { type Module } from "@/app/types/ontologyTypes";
+import useOntologies from "@/app/hooks/ontologies/useOntologies";
 import { placeholderTexts, commonTexts } from "@/app/constants/uiTexts";
 
 type OntologyTreePanelProps = {

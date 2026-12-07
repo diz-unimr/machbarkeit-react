@@ -1,10 +1,10 @@
 /* SPDX-FileCopyrightText: Nattika Jugkaeo <nattika.jugkaeo@uni-marburg.de>
 SPDX-License-Identifier: AGPL-3.0-or-later */
 
+import { Plus } from "lucide-react";
+import QueryManagementPanel from "./query-management/QueryManagementPanel";
 import { Button } from "@/components/ui/buttons/Button";
 import PageHeader from "@/components/layout/PageHeader";
-import QueryManagementPanel from "./query-management/QueryManagementPanel";
-import { Plus } from "lucide-react";
 import PageSection from "@/components/layout/PageSection";
 
 type QueryOverviewProps = {

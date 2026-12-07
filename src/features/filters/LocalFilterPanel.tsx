@@ -1,21 +1,21 @@
 /* SPDX-FileCopyrightText: Nattika Jugkaeo <nattika.jugkaeo@uni-marburg.de>
 SPDX-License-Identifier: AGPL-3.0-or-later */
 
-import { Button, TertiaryButton } from "@/components/ui/buttons/Button";
-import { buttonLabels } from "@/app/constants/uiTexts";
+import { useState } from "react";
 import globalFilterIcon from "@assets/global-filter-icon.svg";
 import localFilterIcon from "@assets/local-filter-icon.svg";
 import ConceptOption from "./controls/ConceptOption";
 import TimeRangeOption from "./controls/TimeRangeOption";
+import { Button, TertiaryButton } from "@/components/ui/buttons/Button";
+import { buttonLabels } from "@/app/constants/uiTexts";
+import type { CriterionNode } from "../feasibility/feasibility-builder/types";
+import type { ConceptType, TimeRangeType } from "./controls/types";
 import {
   useSelectedCriteriaStore,
   type SelectedValueFilterProps,
 } from "@/app/store/selected-criteria-store";
-import type { CriterionNode } from "../feasibility/feasibility-builder/types";
-import type { ConceptType, TimeRangeType } from "./controls/types";
-import { formatTimeRangeLabel } from "@/app/utils/formatDateTime";
 import useFilterStore from "@/app/store/filter-store";
-import { useState } from "react";
+import { formatTimeRangeLabel } from "@/app/utils/formatDateTime";
 
 type LocalFilterProps = {
   isDiagnosis: boolean;

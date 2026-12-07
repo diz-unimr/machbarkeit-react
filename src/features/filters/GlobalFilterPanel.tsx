@@ -1,15 +1,15 @@
 /* SPDX-FileCopyrightText: Nattika Jugkaeo <nattika.jugkaeo@uni-marburg.de>
 	SPDX-License-Identifier: AGPL-3.0-or-later */
 
-import Card from "@/components/ui/Card";
-import TimeRangeOption from "./controls/TimeRangeOption";
 import { useEffect, useState } from "react";
-import useFilterStore from "@/app/store/filter-store";
-import type { TimeRangeType } from "./controls/types";
+import TimeRangeOption from "./controls/TimeRangeOption";
 import { Button } from "@components/ui/buttons/Button";
-import { formatTimeRangeLabel } from "@/app/utils/formatDateTime";
+import Card from "@/components/ui/Card";
+import type { TimeRangeType } from "./controls/types";
+import useFilterStore from "@/app/store/filter-store";
 import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
 import { buttonLabels, warningMessages } from "@/app/constants/uiTexts";
+import { formatTimeRangeLabel } from "@/app/utils/formatDateTime";
 
 export type GlobalFilterName = "timeRestriction";
 export type GlobalFilterAction =

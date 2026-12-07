@@ -1,6 +1,7 @@
-import type { CriterionNode, SelectedCriteria } from "./types";
-import FeasibilityCriterionItem from "./FeasibilityCriterionItem";
-import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
+/* SPDX-FileCopyrightText: Nattika Jugkaeo <nattika.jugkaeo@uni-marburg.de>
+    SPDX-License-Identifier: AGPL-3.0-or-later */
+
+import { useMemo, useState } from "react";
 import {
   DndContext,
   closestCenter,
@@ -20,7 +21,9 @@ import {
   restrictToVerticalAxis,
 } from "@dnd-kit/modifiers";
 import { CSS } from "@dnd-kit/utilities";
-import { useMemo, useState } from "react";
+import FeasibilityCriterionItem from "./FeasibilityCriterionItem";
+import type { CriterionNode, SelectedCriteria } from "./types";
+import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
 
 const SortableCriterion = ({
   item,

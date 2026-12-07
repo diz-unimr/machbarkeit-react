@@ -2,13 +2,13 @@
 /* SPDX-FileCopyrightText: Nattika Jugkaeo <nattika.jugkaeo@uni-marburg.de>
 SPDX-License-Identifier: AGPL-3.0-or-later */
 
-import type { Coding } from "@/app/types/ontologyTypes";
 import { useEffect, useState } from "react";
 import InputTextField from "@components/ui/inputs/InputTextField";
 import DropDownContainer from "@components/ui/dropdowns/DropDownContainer";
+import type { Coding } from "@/app/types/ontologyTypes";
 import type { QuantityType } from "@/features/filters/controls/types";
-import { validationMessages, commonTexts } from "@/app/constants/uiTexts";
 import type { OptionCode } from "./TimeRangeOption";
+import { validationMessages, commonTexts } from "@/app/constants/uiTexts";
 import { QUANTITY_COMPARATOR_OPTIONS } from "../comparatorOptions";
 
 type QuantityOptionProps = {
