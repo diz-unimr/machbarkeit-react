@@ -93,11 +93,13 @@ const stopEditingForCriterion = (item: CriterionNode, zone: DropZone) => {
 export const useSelectedCriteriaStore = create<SelectedCriteriaStore>(
   (set) => ({
     selectedInclusionCriteria: {
+      name: "",
       criteriaType: "inclusionCriteria",
       criteria: [],
       logics: [],
     },
     selectedExclusionCriteria: {
+      name: "",
       criteriaType: "exclusionCriteria",
       criteria: [],
       logics: [],
@@ -420,11 +422,13 @@ export const useSelectedCriteriaStore = create<SelectedCriteriaStore>(
     clearSelectedCriteria: () => {
       set({
         selectedInclusionCriteria: {
+          name: "",
           criteriaType: "inclusionCriteria",
           criteria: [],
           logics: [],
         },
         selectedExclusionCriteria: {
+          name: "",
           criteriaType: "exclusionCriteria",
           criteria: [],
           logics: [],
