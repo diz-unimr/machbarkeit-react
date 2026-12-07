@@ -14,7 +14,6 @@ import useSavedQueries, {
 } from "@/app/hooks/useSavedQueries";
 import { useConfirmation } from "@/app/hooks/useConfirmation";
 import { useConfirmDuplicateName } from "@/app/hooks/useConfirmDuplicateName";
-import { useFeasibilityQuery } from "@/app/hooks/useFeasibilityQuery";
 import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
 import { titleTexts, subtitleTexts } from "@/app/constants/uiTexts";
 import { uiMessages } from "@/app/constants/uiMessages";
@@ -36,17 +35,10 @@ const QueryManagementPanel = ({ onFeasibility }: QueryManagementPanelProps) => {
   const { confirmationModal, requestConfirmation, handleConfirmationChoice } =
     useConfirmation();
   const { confirmDuplicateName } = useConfirmDuplicateName(requestConfirmation);
-  const { startQuery } = useFeasibilityQuery();
 
   const setSelectedCriteria = useSelectedCriteriaStore(
     (s) => s.setSelectedCriteria,
   );
-
-  const onStart = (queryReference: QueryReference) => {
-    // Start query
-    if (!queryReference.query) return;
-    startQuery(queryReference.query); // name
-  };
 
   const onEdit = async (queryReference: QueryReference) => {
     if (!queryReference.query) return; // Warning?
@@ -143,7 +135,6 @@ const QueryManagementPanel = ({ onFeasibility }: QueryManagementPanelProps) => {
       <QueryJobs queryJobs={queryJobs} onEdit={onEdit} onSave={onSave} />
       <SavedQueries
         savedQueries={savedQueries}
-        onStart={onStart}
         onEdit={onEdit}
         onRename={onRename}
         onDelete={onDelete}
