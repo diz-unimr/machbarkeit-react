@@ -33,21 +33,22 @@ const GlobalFilterPanel = ({
   hasNoTimeRestriction = false,
   onHandleConfirmation,
 }: GlobalFilterPanelProps) => {
-  const globalFilter = useFilterStore((s) => s.globalFilter);
-  const editingFilters = useFilterStore((state) => state.editingFilters);
-  const isGlobalFilterEditing =
-    editingFilters?.some((filter) => filter.scope === "global") ?? false;
-  const startEditing = useFilterStore((s) => s.startEditing);
-  const stopEditing = useFilterStore((s) => s.stopEditing);
-  const updateGlobalFilter = useFilterStore((s) => s.updateGlobalFilter);
+  const [isFilterComplete, setIsFilterCompleted] = useState<boolean>(true);
   const [globalFilterTemp, setGlobalFilterTemp] = useState<
     TimeRangeType["timeRestriction"] | null
   >(null);
-  const [isFilterComplete, setIsFilterCompleted] = useState<boolean>(true);
 
+  const globalFilter = useFilterStore((s) => s.globalFilter);
+  const editingFilters = useFilterStore((state) => state.editingFilters);
+  const startEditing = useFilterStore((s) => s.startEditing);
+  const stopEditing = useFilterStore((s) => s.stopEditing);
+  const updateGlobalFilter = useFilterStore((s) => s.updateGlobalFilter);
   const selectedInclusionCriteria = useSelectedCriteriaStore(
     (s) => s.selectedInclusionCriteria,
   );
+
+  const isGlobalFilterEditing =
+    editingFilters?.some((filter) => filter.scope === "global") ?? false;
 
   const cancelFilterChanges = () => {
     updateGlobalFilter("timeRestriction", globalFilter.timeRestriction ?? null);

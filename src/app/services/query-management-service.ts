@@ -49,25 +49,25 @@ export const createSavedQuery = async (
   );
 };
 
-export const renameSavedQuery = async (
+/* export const renameSavedQuery = async (
   id: string,
   newName: string,
 ): Promise<void> => {
-  await axios.patch(
+  await axios.put(
     `${import.meta.env.VITE_BACKEND_API_BASE}/feasibility/request/${id}`, // url korrigieren
     {
       withCredentials: true,
       name: newName, // input
     },
   );
-};
+}; */
 
 export const updateSavedQuery = async (
   id: string,
   queryData: FeasibilityQueryData,
 ): Promise<void> => {
   // update saved query
-  await axios.patch(
+  await axios.put(
     `${import.meta.env.VITE_BACKEND_API_BASE}/feasibility/request/${id}`, // url korrigieren
     {
       withCredentials: true,

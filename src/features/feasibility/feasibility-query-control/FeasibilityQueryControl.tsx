@@ -38,26 +38,25 @@ const FeasibilityQueryControl = ({
     selectedCriteria: SelectedCriteria,
   ) => FeasibilityQueryData | null;
 }) => {
-  const { resetQueryData } = useResetQueryData();
-  const { startQuery, stopQuery, clearRunningQuery } = useFeasibilityQuery();
-  const editingFilters = useFilterStore((s) => s.editingFilters);
-  const globalFilter = useFilterStore((s) => s.globalFilter);
-  const { confirmationModal, requestConfirmation, handleConfirmationChoice } =
-    useConfirmation();
-  const { confirmDuplicateName } = useConfirmDuplicateName(requestConfirmation);
-  const { saveQuery } = useSavedQueries();
-
   const selectedInclusionCriteria = useSelectedCriteriaStore(
     (s) => s.selectedInclusionCriteria,
   );
 
+  const [isButtonHovered, setIsButtonHovered] = useState(false);
   const [queryName, setQueryName] = useState<string>(
     selectedInclusionCriteria.name || "",
   );
-  const [isButtonHovered, setIsButtonHovered] = useState(false);
 
+  const { resetQueryData } = useResetQueryData();
+  const { startQuery, stopQuery, clearRunningQuery } = useFeasibilityQuery();
+  const editingFilters = useFilterStore((s) => s.editingFilters);
+  const globalFilter = useFilterStore((s) => s.globalFilter);
   const isQueryRunning = useFeasibilityQueryStore((s) => s.isQueryRunning);
-
+  const { saveQuery } = useSavedQueries();
+  const { confirmationModal, requestConfirmation, handleConfirmationChoice } =
+    useConfirmation();
+  const { confirmDuplicateName } = useConfirmDuplicateName(requestConfirmation);
+  
   const incompleteFilterCount = getIncompleteFilterCount({
     scope: "all",
     editingFilters: editingFilters,

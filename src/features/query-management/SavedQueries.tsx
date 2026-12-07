@@ -37,11 +37,11 @@ const SavedQueries = ({
   onDelete,
 }: SaveQueryProps) => {
   const [expandedQueryId, setExpandedQueryId] = useState<string | null>(null);
-  const [isSavedQueriesExpanded, setIsSavedQueriesExpanded] =
-    useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [editingQueryId, setEditingQueryId] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
+  const [isSavedQueriesExpanded, setIsSavedQueriesExpanded] =
+    useState<boolean>(true);
 
   const savedQueries1: SavedQuery[] = [
     {

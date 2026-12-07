@@ -16,6 +16,7 @@ type OntologyTreePanelProps = {
 const OntologyTreePanel = ({ activeModule }: OntologyTreePanelProps) => {
   const [textInput, setTextInput] = useState<string>("");
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+  
   const { ontologyResult, isLoading } = useOntologies(
     activeModule?.id ?? null,
     debouncedSearch,

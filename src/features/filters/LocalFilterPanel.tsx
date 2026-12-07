@@ -30,21 +30,20 @@ const LocalFilterPanel = ({
   item,
   currentTimeRestriction,
 }: LocalFilterProps) => {
+  const [isFilterCompleted, setIsFilterCompleted] = useState<boolean>(false); // isEditingTimeRange
+  const [localFilter, setLocalFilter] = useState<
+    TimeRangeType["timeRestriction"] | null
+  >(null);
+
+  const globalFilter = useFilterStore((s) => s.globalFilter);
+  const startEditing = useFilterStore((s) => s.startEditing);
+  const stopEditing = useFilterStore((s) => s.stopEditing);
   const updateValueFilter = useSelectedCriteriaStore(
     (s) => s.updateValueFilter,
   );
   const updateAttributeFilter = useSelectedCriteriaStore(
     (s) => s.updateAttributeFilter,
   );
-
-  const globalFilter = useFilterStore((s) => s.globalFilter);
-  const startEditing = useFilterStore((s) => s.startEditing);
-  const stopEditing = useFilterStore((s) => s.stopEditing);
-
-  const [isFilterCompleted, setIsFilterCompleted] = useState<boolean>(false); // isEditingTimeRange
-  const [localFilter, setLocalFilter] = useState<
-    TimeRangeType["timeRestriction"] | null
-  >(null);
 
   const isEditingTimeRange = useFilterStore((s) =>
     s.editingFilters.some(

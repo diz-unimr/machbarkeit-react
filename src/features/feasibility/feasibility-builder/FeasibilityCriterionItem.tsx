@@ -43,9 +43,6 @@ const FeasibilityCriterionItem = ({
     isDragging: false,
   },
 }: FeasibilityCriterionItemProps) => {
-  const editingFilters = useFilterStore((s) => s.editingFilters);
-  const removeCriterion = useSelectedCriteriaStore((s) => s.removeCriterion);
-  const toggleLogic = useSelectedCriteriaStore((s) => s.toggleLogic);
   const [isExpanded, setIsExpanded] = useState<boolean>(
     !!(
       item.isExpanded ||
@@ -54,6 +51,10 @@ const FeasibilityCriterionItem = ({
     ),
   );
 
+  const editingFilters = useFilterStore((s) => s.editingFilters);
+  const removeCriterion = useSelectedCriteriaStore((s) => s.removeCriterion);
+  const toggleLogic = useSelectedCriteriaStore((s) => s.toggleLogic);
+  
   const isDiagnosis = getModuleName(item.criterion.moduleId) === "Diagnose";
   const isOr = logic === "OR";
   const hasIncompletedFilter = !!getIncompleteFilterCount({

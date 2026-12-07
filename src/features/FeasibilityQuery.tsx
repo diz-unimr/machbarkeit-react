@@ -15,6 +15,7 @@ type FeasibilityQueryProps = {
 
 const FeasibilityQuery = ({ onBack }: FeasibilityQueryProps) => {
   const { resetQueryData } = useResetQueryData();
+  
   return (
     <PageSection id="feasibility-query" sectionClass="max-w-450">
       <div className="flex max-h-30 shrink-0 items-center justify-between">

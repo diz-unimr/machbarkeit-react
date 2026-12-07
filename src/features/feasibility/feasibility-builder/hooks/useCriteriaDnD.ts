@@ -9,8 +9,9 @@ import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
 import generateId from "@/app/utils/generateUID";
 
 const useCriteriaDnD = () => {
-  const addNewCriterion = useSelectedCriteriaStore((s) => s.addNewCriterion);
   const [activeZone, setActiveZone] = useState<DropZone | null>(null);
+
+  const addNewCriterion = useSelectedCriteriaStore((s) => s.addNewCriterion);
 
   const uid = generateId();
 

@@ -6,7 +6,6 @@ import useQueryManagementStore from "@app/store/query-management-store";
 import {
   deleteSavedQuery as deleteSavedQueryService,
   updateSavedQuery as updateSavedQueryService,
-  renameSavedQuery as renameSavedQueryService,
   createSavedQuery as createSavedQueryService,
 } from "@app/services/query-management-service";
 import type { FeasibilityQueryData } from "@/features/feasibility/feasibility-builder/types";
@@ -98,7 +97,7 @@ const useSavedQueries = () => {
     }
 
     updateSavedQueryName(id, normalizedName);
-    //await renameSavedQueryService(id, normalizedName);
+    //await updateSavedQueryService(id, normalizedName);
 
     return { success: true };
   };

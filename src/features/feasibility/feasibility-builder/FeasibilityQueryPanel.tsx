@@ -30,23 +30,24 @@ const FeasibilityQueryPanel = () => {
     criteria: [],
     logics: [],
   });
+
   const selectedInclusionCriteria = useSelectedCriteriaStore(
     (s) => s.selectedInclusionCriteria,
   );
   const applyGlobalTimeRange = useSelectedCriteriaStore(
     (s) => s.applyGlobalTimeRange,
   );
-
   const editingFilters = useFilterStore((s) => s.editingFilters);
+  const updateGlobalFilter = useFilterStore((s) => s.updateGlobalFilter);
+  const { confirmationModal, requestConfirmation, handleConfirmationChoice } =
+    useConfirmation();
+
   const incompleteFilterCount = getIncompleteFilterCount({
     scope: "all",
     editingFilters: editingFilters,
     criteria: selectedInclusionCriteria.criteria,
   });
-  const updateGlobalFilter = useFilterStore((s) => s.updateGlobalFilter);
-  const { confirmationModal, requestConfirmation, handleConfirmationChoice } =
-    useConfirmation();
-
+  
   const getConfirmationConfig = (
     action: GlobalFilterAction,
   ): ConfirmationConfig => {

@@ -30,15 +30,16 @@ const QueryManagementPanel = ({ onFeasibility }: QueryManagementPanelProps) => {
   const [selectedQuery, setSelectedQuery] = useState<QueryReference | null>(
     null,
   );
+
+  const setSelectedCriteria = useSelectedCriteriaStore(
+    (s) => s.setSelectedCriteria,
+  );
+
   const { queryJobs, savedQueries } = useQueries();
   const { saveQuery, renameSavedQuery, deleteSavedQuery } = useSavedQueries();
   const { confirmationModal, requestConfirmation, handleConfirmationChoice } =
     useConfirmation();
   const { confirmDuplicateName } = useConfirmDuplicateName(requestConfirmation);
-
-  const setSelectedCriteria = useSelectedCriteriaStore(
-    (s) => s.setSelectedCriteria,
-  );
 
   const onEdit = async (queryReference: QueryReference) => {
     if (!queryReference.query) return; // Warning?

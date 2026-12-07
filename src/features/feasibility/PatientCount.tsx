@@ -6,11 +6,11 @@ import useFeasibilityQueryStore from "@/app/store/feasibility-query-store";
 import { resultTexts } from "@/app/constants/uiTexts";
 
 const PatientCount = () => {
+  const isQueryRunning = useFeasibilityQueryStore((s) => s.isQueryRunning);
   const patientCount = useFeasibilityQueryStore((s) => s.patientCount);
   const errorMessageResult = useFeasibilityQueryStore(
     (s) => s.errorMessageResult,
   );
-  const isQueryRunning = useFeasibilityQueryStore((s) => s.isQueryRunning);
 
   return (
     <div className="flex flex-col h-12.5 items-center px-3">
