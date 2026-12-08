@@ -46,7 +46,7 @@ const useQueryManagementStore = create<QueryManagementStore>((set) => ({
                 ...query.query,
                 display: newName,
               },
-              updatedAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(), // updatedAt wird vom DB/System gespeichert, in Store/Frontend kann gelöscht werden
             }
           : query,
       ),

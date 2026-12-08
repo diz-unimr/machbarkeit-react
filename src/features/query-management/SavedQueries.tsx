@@ -7,21 +7,28 @@ import QueryDetails from "./QueryDetails";
 import SaveFileInput from "@/components/ui/inputs/SaveFileInput";
 import ActionsButton from "@components/ui/buttons/ActionsButton";
 import CollapsiblePanel from "@/components/ui/CollapsiblePanel";
-import { TableHeader, TableRow, TableCell } from "@/components/ui/QueryTable";
+import { SortableTableHeader } from "@/components/ui/tables/SortableTableHeader";
+import {
+  TableHeader,
+  TableRow,
+  TableCell,
+} from "@/components/ui/tables/QueryTable";
 import type {
   Attribute,
   QueryReference,
   SavedQuery,
 } from "@/features/query-management/types";
+import type { RenameResult } from "../../app/hooks/useSavedQueries";
+import { useMultiSort } from "@/app/hooks/useMultiSort";
+import { formatDateTime } from "@/app/utils/formatDateTime";
+import { toastError } from "@/app/utils/toastNotification";
+
 import {
   commonTexts,
   subtitleTexts,
   titleTexts,
   validationMessages,
 } from "@/app/constants/uiTexts";
-import type { RenameResult } from "../../app/hooks/useSavedQueries";
-import { formatDateTime } from "@/app/utils/formatDateTime";
-import { toastError } from "@/app/utils/toastNotification";
 
 type SaveQueryProps = {
   savedQueries: SavedQuery[];
@@ -118,13 +125,15 @@ const SavedQueries = ({
 
   const savedQueryAttributes: Attribute<SavedQuery>[] = [
     {
+      sortId: "name",
+      sortAccessor: (savedQuery: SavedQuery) => savedQuery.query.display,
       name: "Name",
       showInRow: true,
       columnWidth: "minmax(0,2fr)",
       className:
         "min-w-0 max-w-[90%] text-left ml-2 lg:ml-6 2xl:ml-10 truncate",
-      render: (savedQuery1: SavedQuery) => {
-        const isEditing = editingQueryId === savedQuery1.id;
+      render: (savedQuery: SavedQuery) => {
+        const isEditing = editingQueryId === savedQuery.id;
         const handleNameChange = (name: string) => {
           setNewName(name);
           setErrorMessage("");
@@ -145,7 +154,7 @@ const SavedQueries = ({
                   <button
                     type="button"
                     onClick={() => {
-                      handleSaveName(savedQuery1.id, newName);
+                      handleSaveName(savedQuery.id, newName);
                     }}
                     title="Speichern"
                     className="h-8 w-8 shrink-0 flex items-center justify-center"
@@ -166,16 +175,16 @@ const SavedQueries = ({
             ) : (
               <div className="flex items-center h-full min-w-0 gap-2">
                 <span className="flex-1 min-w-0 truncate">
-                  {savedQuery1.query.display || commonTexts.unnamedQuery}
+                  {savedQuery.query.display || commonTexts.unnamedQuery}
                 </span>
 
                 <button
                   type="button"
                   onClick={(event) => {
                     event.stopPropagation();
-                    setEditingQueryId(savedQuery1.id);
+                    setEditingQueryId(savedQuery.id);
                     setNewName(
-                      savedQuery1.query.display || commonTexts.unnamedQuery,
+                      savedQuery.query.display || commonTexts.unnamedQuery,
                     );
                   }}
                   title="Umbenennen"
@@ -190,6 +199,8 @@ const SavedQueries = ({
       },
     },
     {
+      sortId: "createdAt",
+      sortAccessor: (savedQuery: SavedQuery) => savedQuery.createdAt,
       name: "Erstelldatum",
       showInRow: true,
       columnWidth: "minmax(0,0.8fr)",
@@ -205,6 +216,8 @@ const SavedQueries = ({
       },
     },
     {
+      sortId: "updatedAt",
+      sortAccessor: (savedQuery: SavedQuery) => savedQuery.updatedAt,
       name: "Letzte Änderung",
       showInRow: true,
       columnWidth: "minmax(0,1.2fr)",
@@ -248,6 +261,11 @@ const SavedQueries = ({
     },
   ];
 
+  const { sortedData, handleSort, getSortDirection } = useMultiSort(
+    savedQueries,
+    savedQueryAttributes,
+  );
+
   const gridClass = {
     gridTemplateColumns: savedQueryAttributes
       .map((attribute) => attribute.columnWidth)
@@ -266,8 +284,21 @@ const SavedQueries = ({
       <div className="min-h-0 flex-1 flex flex-col gap-5 overflow-hidden">
         <div className="min-h-0 flex-1 flex flex-col gap-3 overflow-hidden">
           <TableHeader gridClass={gridClass}>
+            {/* <TableCell key={attribute.name}>{attribute.name}</TableCell> */}
             {savedQueryAttributes.map((attribute) => (
-              <TableCell key={attribute.name}>{attribute.name}</TableCell>
+              <TableCell key={attribute.name}>
+                {attribute.sortId && attribute.sortAccessor ? (
+                  <SortableTableHeader
+                    columnId={attribute.sortId}
+                    direction={getSortDirection(attribute.sortId)}
+                    onSort={handleSort}
+                  >
+                    {attribute.name}
+                  </SortableTableHeader>
+                ) : (
+                  attribute.name
+                )}
+              </TableCell>
             ))}
           </TableHeader>
           <div
@@ -281,7 +312,7 @@ const SavedQueries = ({
                 </p>
               </div>
             ) : (
-              savedQueries.map((savedQuery) => {
+              sortedData.map((savedQuery) => {
                 const isExpanded = expandedQueryId === savedQuery.id;
 
                 return (

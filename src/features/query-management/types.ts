@@ -43,6 +43,8 @@ export type QueryReference =
     };
 
 export type Attribute<T> = {
+  sortId?: string;
+  sortAccessor?: (item: T) => string | number | null;
   name: string;
   showInRow: boolean;
   columnWidth?: string;

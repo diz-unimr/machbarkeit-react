@@ -1,16 +1,22 @@
 /* SPDX-FileCopyrightText: Nattika Jugkaeo <nattika.jugkaeo@uni-marburg.de>
 SPDX-License-Identifier: AGPL-3.0-or-later */
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Clock } from "lucide-react";
+import { SortableTableHeader } from "@/components/ui/tables/SortableTableHeader";
 import CollapsiblePanel from "@/components/ui/CollapsiblePanel";
-import { TableCell, TableHeader, TableRow } from "@/components/ui/QueryTable";
+import {
+  TableCell,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/tables/QueryTable";
 import ActionsButton from "@components/ui/buttons/ActionsButton";
 import type {
   Attribute,
   QueryReference,
   QueryJob,
 } from "@/features/query-management/types";
+import { useMultiSort } from "@/app/hooks/useMultiSort";
 import QueryDetails from "./QueryDetails";
 import {
   commonTexts,
@@ -30,111 +36,133 @@ const QueryJobs = ({ queryJobs, onEdit, onSave }: QueryJobsProps) => {
   const [isQueryJobsExpanded, setIsQueryJobsExpanded] = useState<boolean>(true);
   const [expandedQueryId, setExpandedQueryId] = useState<string | null>(null);
 
-  const jobAttributes: Attribute<QueryJob>[] = [
-    {
-      name: "Name",
-      showInRow: true,
-      columnWidth: "minmax(0,2fr)",
-      className:
-        "min-w-0 max-w-[90%] text-left ml-2 lg:ml-6 2xl:ml-10 truncate",
-      render: (query: QueryJob) => query.query.display ?? "",
-    },
-    {
-      name: "Status",
-      showInRow: true,
-      columnWidth: "minmax(0,0.8fr)",
-      className: "",
-      render: (queryJob: QueryJob) => {
-        const messagesClassName = [
-          queryJobStatusMessages[queryJob.status]?.borderColor,
-          queryJobStatusMessages[queryJob.status]?.bgColor,
-          queryJobStatusMessages[queryJob.status]?.textColor,
-        ].join(" ");
-        return (
+  const jobAttributes = useMemo<Attribute<QueryJob>[]>(
+    () => [
+      {
+        sortId: "name",
+        sortAccessor: (query: QueryJob) => query.query.display,
+        name: "Name",
+        showInRow: true,
+        columnWidth: "minmax(0,2fr)",
+        className:
+          "min-w-0 max-w-[90%] text-left ml-2 lg:ml-6 2xl:ml-10 truncate",
+        render: (query: QueryJob) => query.query.display ?? "",
+      },
+      {
+        sortId: "status",
+        sortAccessor: (queryJob) =>
+          queryJobStatusMessages[queryJob.status]?.label,
+        name: "Status",
+        showInRow: true,
+        columnWidth: "minmax(0,0.8fr)",
+        className: "",
+        render: (queryJob: QueryJob) => {
+          const messagesClassName = [
+            queryJobStatusMessages[queryJob.status]?.borderColor,
+            queryJobStatusMessages[queryJob.status]?.bgColor,
+            queryJobStatusMessages[queryJob.status]?.textColor,
+          ].join(" ");
+          return (
+            <div
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-xl border px-3 py-1 text-sm font-medium ${
+                messagesClassName
+              }`}
+            >
+              {queryJobStatusMessages[queryJob.status]?.label ??
+                queryJobStatusMessages.default.label}
+            </div>
+          );
+        },
+        renderDetail: (queryJob: QueryJob) => (
           <div
-            className={`inline-flex items-center justify-center whitespace-nowrap rounded-xl border px-3 py-1 text-sm font-medium ${
-              messagesClassName
-            }`}
+            className={`${queryJobStatusMessages[queryJob.status]?.textColor}`}
           >
             {queryJobStatusMessages[queryJob.status]?.label ??
               queryJobStatusMessages.default.label}
           </div>
-        );
+        ),
       },
-      renderDetail: (queryJob: QueryJob) => (
-        <div
-          className={`${queryJobStatusMessages[queryJob.status]?.textColor}`}
-        >
-          {queryJobStatusMessages[queryJob.status]?.label ??
-            queryJobStatusMessages.default.label}
-        </div>
-      ),
-    },
-    {
-      name: "Ausführungsdatum",
-      showInRow: true,
-      columnWidth: "minmax(0,1.2fr)",
-      className: "whitespace-nowrap",
-      render: (queryJob: QueryJob) => {
-        const { date, time } = formatDateTime(queryJob.date);
-        return (
-          <>
-            <div>{date}</div>
-            <div className="text-xs text-[#64748B]">{time}</div>
-          </>
-        );
+      {
+        sortId: "createdAt",
+        sortAccessor: (queryJob) => queryJob.date,
+        name: "Ausführungsdatum",
+        showInRow: true,
+        columnWidth: "minmax(0,1.2fr)",
+        className: "whitespace-nowrap",
+        render: (queryJob: QueryJob) => {
+          const { date, time } = formatDateTime(queryJob.date);
+          return (
+            <>
+              <div>{date}</div>
+              <div className="text-xs text-[#64748B]">{time}</div>
+            </>
+          );
+        },
+        renderDetail: (queryJob: QueryJob) => {
+          const { date, time } = formatDateTime(queryJob.date);
+          return (
+            <>
+              <span>{date}</span>{" "}
+              <span className="text-xs text-[#64748B]">{time}</span>
+            </>
+          );
+        },
       },
-      renderDetail: (queryJob: QueryJob) => {
-        const { date, time } = formatDateTime(queryJob.date);
-        return (
-          <>
-            <span>{date}</span>{" "}
-            <span className="text-xs text-[#64748B]">{time}</span>
-          </>
-        );
+      {
+        name: "Dauer",
+        showInRow: false,
+        columnWidth: "",
+        render: (queryJob: QueryJob) =>
+          queryJob.duration ? queryJob.duration + "Sekunden" : "-",
       },
-    },
-    {
-      name: "Dauer",
-      showInRow: false,
-      columnWidth: "",
-      render: (queryJob: QueryJob) =>
-        queryJob.duration ? queryJob.duration + "Sekunden" : "-",
-    },
-    {
-      name: "Anzahl der Patienten",
-      showInRow: false,
-      columnWidth: "",
-      render: (queryJob: QueryJob) => queryJob.result ?? "-",
-    },
-    {
-      name: "Aktionen",
-      showInRow: true,
-      columnWidth: "minmax(0,0.8fr)",
-      className: "justify-center",
-      render: (queryJob: QueryJob) => {
-        const queryReference: QueryReference = {
-          type: "queryJob",
-          id: queryJob.id,
-          name: queryJob.query.display || "",
-          query: queryJob.query,
-        };
-        return (
-          <div className="lg:pl-2" onClick={(event) => event.stopPropagation()}>
-            <ActionsButton
-              actions={["reuse", "save"]}
-              onEdit={() => onEdit(queryReference)}
-              onSave={() => onSave(queryReference)}
-            />
-          </div>
-        );
+      {
+        sortId: "result",
+        sortAccessor: (queryJob) => queryJob.result,
+        name: "Anzahl der Patienten",
+        showInRow: false,
+        columnWidth: "",
+        render: (queryJob: QueryJob) => queryJob.result ?? "-",
       },
-    },
-  ];
-
-  const rowAttributes = jobAttributes.filter(
-    (attribute) => attribute.showInRow,
+      {
+        name: "Aktionen",
+        showInRow: true,
+        columnWidth: "minmax(0,0.8fr)",
+        className: "justify-center",
+        render: (queryJob: QueryJob) => {
+          const queryReference: QueryReference = {
+            type: "queryJob",
+            id: queryJob.id,
+            name: queryJob.query.display || "",
+            query: queryJob.query,
+          };
+          return (
+            <div
+              className="lg:pl-2"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <ActionsButton
+                actions={["reuse", "save"]}
+                onEdit={() => onEdit(queryReference)}
+                onSave={() => onSave(queryReference)}
+              />
+            </div>
+          );
+        },
+      },
+    ],
+    [onEdit, onSave],
   );
+
+  const rowAttributes = useMemo(
+    () => jobAttributes.filter((attribute) => attribute.showInRow),
+    [jobAttributes],
+  );
+
+  const { sortedData, handleSort, getSortDirection } = useMultiSort(
+    queryJobs,
+    rowAttributes,
+  );
+
   const gridClass = {
     gridTemplateColumns: rowAttributes
       .map((attribute) => attribute.columnWidth)
@@ -154,8 +182,20 @@ const QueryJobs = ({ queryJobs, onEdit, onSave }: QueryJobsProps) => {
         <div className="min-h-0 flex-1 flex flex-col gap-3 overflow-hidden">
           {/* Header */}
           <TableHeader gridClass={gridClass}>
-            {rowAttributes.map((jobAttribute) => (
-              <TableCell key={jobAttribute.name}>{jobAttribute.name}</TableCell>
+            {rowAttributes.map((attribute) => (
+              <TableCell key={attribute.name}>
+                {attribute.sortId && attribute.sortAccessor ? (
+                  <SortableTableHeader
+                    columnId={attribute.sortId}
+                    direction={getSortDirection(attribute.sortId)}
+                    onSort={handleSort}
+                  >
+                    {attribute.name}
+                  </SortableTableHeader>
+                ) : (
+                  attribute.name
+                )}
+              </TableCell>
             ))}
           </TableHeader>
 
@@ -172,7 +212,7 @@ const QueryJobs = ({ queryJobs, onEdit, onSave }: QueryJobsProps) => {
                 </p>
               </div>
             ) : (
-              queryJobs.map((queryJob) => {
+              sortedData.map((queryJob) => {
                 const isExpanded = expandedQueryId === queryJob.id;
 
                 return (
