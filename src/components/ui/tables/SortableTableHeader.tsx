@@ -3,7 +3,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later */
 
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import type { ReactNode } from "react";
-import { TableCell } from "./QueryTable";
 import type { SortDirection } from "@/app/types/tableSortTypes";
 
 type SortableTableHeaderProps = {
@@ -19,7 +18,6 @@ export const SortableTableHeader = ({
   columnId,
   direction,
   onSort,
-  className = "",
 }: SortableTableHeaderProps) => {
   const renderSortIcon = () => {
     if (direction === "asc") {
@@ -30,24 +28,18 @@ export const SortableTableHeader = ({
       return <ArrowDown size={15} />;
     }
 
-    return (
-      <ArrowUpDown
-        size={15}
-        className="text-gray-400"
-      />
-    );
+    return <ArrowUpDown size={15} className="text-gray-400" />;
   };
 
   return (
-    <TableCell className={className}>
-      <button
-        type="button"
-        onClick={() => onSort(columnId)}
-        className="flex w-full items-center justify-center gap-2"
-      >
-        <span>{children}</span>
-        {renderSortIcon()}
-      </button>
-    </TableCell>
+    <button
+      type="button"
+      onClick={() => onSort(columnId)}
+      className="flex w-full items-center justify-center gap-2 p-0! m-0!"
+      style={{ font: "inherit" }}
+    >
+      <span>{children}</span>
+      {renderSortIcon()}
+    </button>
   );
 };
