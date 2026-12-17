@@ -11,9 +11,8 @@ type QueryManagementStore = {
 
   setQueryJobs: (queryJobs: QueryJob[]) => void;
   setSavedQueries: (savedQueries: SavedQuery[]) => void;
-  addSavedQuery: (id: string, queryData: FeasibilityQueryData) => void;
-  updateSavedQueryName: (id: string, newName: string) => void;
-  updateSavedQueryDetail: (id: string, queryData: FeasibilityQueryData) => void;
+  addSavedQuery: (savedquery: SavedQuery) => void;
+  updateSavedQuery: (id: string, queryData: FeasibilityQueryData) => void;
   removeSavedQuery: (queryId: string) => void;
 };
 
@@ -25,41 +24,18 @@ const useQueryManagementStore = create<QueryManagementStore>((set) => ({
 
   setSavedQueries: (savedQueries) => set({ savedQueries }),
 
-  addSavedQuery: (id, queryData) =>
+  addSavedQuery: (queryData) =>
     set((state) => {
-      const newSavedQuery: SavedQuery = {
-        id,
-        query: queryData,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      return { savedQueries: [...state.savedQueries, newSavedQuery] };
+      return { savedQueries: [...state.savedQueries, queryData] };
     }),
 
-  updateSavedQueryName: (id, newName) =>
-    set((state) => ({
-      savedQueries: state.savedQueries.map((query) =>
-        query.id === id
-          ? {
-              ...query,
-              query: {
-                ...query.query,
-                display: newName,
-              },
-              updatedAt: new Date().toISOString(), // updatedAt wird vom DB/System gespeichert, in Store/Frontend kann gelöscht werden
-            }
-          : query,
-      ),
-    })),
-
-  updateSavedQueryDetail: (id, queryData) =>
+  updateSavedQuery: (id, queryData) =>
     set((state) => ({
       savedQueries: state.savedQueries.map((q) =>
         q.id === id
           ? {
               ...q,
               query: queryData,
-              updatedAt: new Date().toISOString(),
             }
           : q,
       ),
