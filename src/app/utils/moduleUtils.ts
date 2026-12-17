@@ -2,7 +2,7 @@
     SPDX-License-Identifier: AGPL-3.0-or-later */
 
 import useModulesStore from "@app/store/modules-store";
-import type { Module, ModuleColorProps } from "@app/types/ontologyType";
+import type { Module, ModuleColorProps } from "@/app/types/ontologyTypes";
 
 type Color = {
   btnColor: string;
@@ -19,6 +19,10 @@ const moduleColor: ModuleColorMap = {
   Patient: {
     btnColor: "#3498DB",
     bgColor: "#D6EAF8",
+  },
+  Vitaldaten: {
+    btnColor: "#F39C12" /* #E6A23C */,
+    bgColor: "#FCE8C3",
   },
   Diagnose: {
     btnColor: "#E84393",

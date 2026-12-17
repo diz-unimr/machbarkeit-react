@@ -4,17 +4,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later */
 import type {
   FeasibilityQueryData,
   SelectedCriteria,
-} from "@/features/feasibility/feasibility-builder/type";
+} from "@/features/feasibility/feasibility-builder/types";
 import generateUID from "./generateUID";
-import { getConcept } from "../services/ontologyService";
+import { getConcept } from "../services/ontology-service";
 import { getModuleColor } from "./moduleUtils";
 import { getDiagnosisPriorityCode } from "../constants/diagnosisPriorityCodes";
-import type { AttributeFilterConcept, Criterion } from "../types/ontologyType";
+import type { AttributeFilterConcept, Criterion } from "../types/ontologyTypes";
 
 const convertToCriteriaDisplay = async (uploadedData: FeasibilityQueryData) => {
   if (!uploadedData.inclusionCriteria) return null;
 
   const inclusionCriteria: SelectedCriteria = {
+    name: uploadedData.display || "",
     criteriaType: "inclusionCriteria",
     criteria: [],
     logics: [],
@@ -48,7 +49,7 @@ const convertToCriteriaDisplay = async (uploadedData: FeasibilityQueryData) => {
       if ("isLocalFilter" in c) {
         next.isLocalFilter = c.isLocalFilter;
       }
-      if ("attributeFilters" in c) {
+      if ("attributeFilters" in c && c.attributeFilters) {
         const conceptAttr = c.attributeFilters?.find(
           (attr) => attr.type === "concept",
         );

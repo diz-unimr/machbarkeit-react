@@ -1,0 +1,132 @@
+/* SPDX-FileCopyrightText: Nattika Jugkaeo <nattika.jugkaeo@uni-marburg.de>
+SPDX-License-Identifier: AGPL-3.0-or-later */
+
+import { useState } from "react";
+import QueryJobs from "./QueryJobs";
+import useQueries from "@features/query-management/hooks/useQueries";
+import SavedQueries from "./SavedQueries";
+import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
+import SaveQueryModal from "@/components/ui/modals/SaveQueryModal";
+import type { ConfirmationConfig } from "@/components/ui/modals/types";
+import type { QueryReference } from "./types";
+import useSavedQueries, {
+  type RenameResult,
+} from "@/app/hooks/useSavedQueries";
+import { useConfirmation } from "@/app/hooks/useConfirmation";
+import { useConfirmDuplicateName } from "@/app/hooks/useConfirmDuplicateName";
+import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
+import { titleTexts, subtitleTexts } from "@/app/constants/uiTexts";
+import { uiMessages } from "@/app/constants/uiMessages";
+import handleSelectedQuery from "@/app/utils/loadSelectedQuery";
+
+type QueryManagementPanelProps = {
+  onFeasibility: () => void;
+};
+
+const QueryManagementPanel = ({ onFeasibility }: QueryManagementPanelProps) => {
+  const [saveModalOpen, setSaveModalOpen] = useState<boolean>(false);
+  const [selectedQuery, setSelectedQuery] = useState<QueryReference | null>(
+    null,
+  );
+
+  const setSelectedCriteria = useSelectedCriteriaStore(
+    (s) => s.setSelectedCriteria,
+  );
+
+  const { queryJobs, savedQueries } = useQueries();
+  const { saveQuery, renameSavedQuery, deleteSavedQuery } = useSavedQueries();
+  const { confirmationModal, requestConfirmation, handleConfirmationChoice } =
+    useConfirmation();
+  const { confirmDuplicateName } = useConfirmDuplicateName(requestConfirmation);
+
+  const onEdit = async (queryReference: QueryReference) => {
+    if (!queryReference.query) return; // Warning?
+
+    handleSelectedQuery(queryReference.query, setSelectedCriteria); //fileName: "Neue Abfrage"
+    onFeasibility();
+  };
+
+  const onSave = (queryReference: QueryReference) => {
+    if (!queryReference.query) return;
+
+    setSelectedQuery(queryReference);
+    setSaveModalOpen(true);
+  };
+
+  const handleSaveQuery = async (fileName: string): Promise<boolean> => {
+    const result = await saveQuery(
+      fileName,
+      selectedQuery!.query,
+      confirmDuplicateName,
+    );
+
+    if (!result.success) {
+      if (result.error === "NAME_REQUIRED") {
+        console.error("Query name is required.");
+        return false;
+      }
+      if (result.error === "CANCELLED" || result.error === "SAVE_FAILED") {
+        return false;
+      }
+    }
+
+    setSaveModalOpen(false);
+    setSelectedQuery(null);
+
+    return true;
+  };
+
+  const onDelete = async (queryReference: QueryReference) => {
+    if (!queryReference) return;
+
+    const config: ConfirmationConfig = {
+      title: titleTexts.deleteQuery,
+      message: uiMessages.confirmDeleteQuery(queryReference.name),
+      options: ["cancel", "delete"],
+    };
+
+    const choice = await requestConfirmation(config);
+
+    if (choice !== "delete") return;
+
+    // Delete query
+    await deleteSavedQuery(queryReference.id, queryReference.name);
+  };
+
+  const onRename = async (id: string, name: string): Promise<RenameResult> => {
+    // Rename saved query
+    const result = await renameSavedQuery(id, name);
+    return result;
+  };
+
+  return (
+    <div className="flex flex-1 min-h-0 h-full w-full flex-col gap-6">
+      <QueryJobs queryJobs={queryJobs} onEdit={onEdit} onSave={onSave} />
+      <SavedQueries
+        savedQueries={savedQueries}
+        onEdit={onEdit}
+        onRename={onRename}
+        onDelete={onDelete}
+      />
+
+      <SaveQueryModal
+        title={titleTexts.saveQuery}
+        subtitle={subtitleTexts.saveQueryJobs}
+        fileName={selectedQuery?.name || ""}
+        open={saveModalOpen}
+        onSaveFile={handleSaveQuery}
+        onCancel={() => setSaveModalOpen(false)}
+      />
+
+      <ConfirmationModal
+        open={confirmationModal.open}
+        title={confirmationModal.title}
+        message={confirmationModal.message}
+        options={confirmationModal.options}
+        onClick={handleConfirmationChoice}
+      />
+    </div>
+  );
+};
+
+export default QueryManagementPanel;

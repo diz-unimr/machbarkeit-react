@@ -2,21 +2,21 @@
 SPDX-License-Identifier: AGPL-3.0-or-later */
 
 import { useCallback, useState, type DragEvent } from "react";
-import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
 import { DRAG_DATA_FORMATS } from "@app/constants/dragTypes";
-import type { Criterion } from "@app/types/ontologyType";
-import type { DropZone, CriterionNode } from "../type";
+import type { Criterion } from "@/app/types/ontologyTypes";
+import type { DropZone, CriterionNode } from "../types";
+import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
 import generateId from "@/app/utils/generateUID";
 
 const useCriteriaDnD = () => {
-  const addNewCriterion = useSelectedCriteriaStore((s) => s.addNewCriterion);
   const [activeZone, setActiveZone] = useState<DropZone | null>(null);
+
+  const addNewCriterion = useSelectedCriteriaStore((s) => s.addNewCriterion);
 
   const uid = generateId();
 
   const dropZoneClasses = useCallback(
     (zone: DropZone) =>
-      /* min-h-[180px] */
       `flex flex-col gap-3 border-2 border-dashed rounded-md px-4 py-4 transition-colors ${
         activeZone === zone
           ? "border-blue-500 bg-blue-50"

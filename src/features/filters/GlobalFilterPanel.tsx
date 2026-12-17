@@ -1,47 +1,54 @@
 /* SPDX-FileCopyrightText: Nattika Jugkaeo <nattika.jugkaeo@uni-marburg.de>
 	SPDX-License-Identifier: AGPL-3.0-or-later */
 
-import Card from "@components/ui/Card";
+import { useEffect, useState } from "react";
 import TimeRangeOption from "./controls/TimeRangeOption";
-import { useState } from "react";
-import useFilterStore from "@/app/store/filter-store";
-import type { TimeRangeType } from "./controls/type";
 import { Button } from "@components/ui/buttons/Button";
-import formatTimeRangeLabel from "@app/utils/formatTimeRangeLabel";
+import Card from "@/components/ui/Card";
+import type { TimeRangeType } from "./controls/types";
+import useFilterStore from "@/app/store/filter-store";
 import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
 import { buttonLabels, warningMessages } from "@/app/constants/uiTexts";
+import { formatTimeRangeLabel } from "@/app/utils/formatDateTime";
 
 export type GlobalFilterName = "timeRestriction";
-export type globalFilterWarning = {
-  filterName: GlobalFilterName;
-  value: TimeRangeType["timeRestriction"] | null;
-  hasLocalFilter: boolean;
-  isDeleteAction: boolean;
-};
+export type GlobalFilterAction =
+  | {
+      type: "update";
+      filterName: GlobalFilterName;
+      value: TimeRangeType["timeRestriction"] | null;
+      hasLocalFilter: boolean;
+    }
+  | {
+      type: "delete";
+      filterName: GlobalFilterName;
+    };
+
 type GlobalFilterPanelProps = {
   hasNoTimeRestriction?: boolean;
-  onHandleWarning: (warning: globalFilterWarning) => void;
+  onHandleConfirmation: (action: GlobalFilterAction) => void;
 };
 
 const GlobalFilterPanel = ({
   hasNoTimeRestriction = false,
-  onHandleWarning,
+  onHandleConfirmation,
 }: GlobalFilterPanelProps) => {
-  const globalFilter = useFilterStore((s) => s.globalFilter);
-  const editingFilters = useFilterStore((state) => state.editingFilters);
-  const isGlobalFilterEditing =
-    editingFilters?.some((filter) => filter.scope === "global") ?? false;
-  const startEditing = useFilterStore((s) => s.startEditing);
-  const stopEditing = useFilterStore((s) => s.stopEditing);
-  const updateGlobalFilter = useFilterStore((s) => s.updateGlobalFilter);
+  const [isFilterComplete, setIsFilterCompleted] = useState<boolean>(true);
   const [globalFilterTemp, setGlobalFilterTemp] = useState<
     TimeRangeType["timeRestriction"] | null
   >(null);
-  const [isFilterComplete, setIsFilterCompleted] = useState<boolean>(true);
 
+  const globalFilter = useFilterStore((s) => s.globalFilter);
+  const editingFilters = useFilterStore((state) => state.editingFilters);
+  const startEditing = useFilterStore((s) => s.startEditing);
+  const stopEditing = useFilterStore((s) => s.stopEditing);
+  const updateGlobalFilter = useFilterStore((s) => s.updateGlobalFilter);
   const selectedInclusionCriteria = useSelectedCriteriaStore(
     (s) => s.selectedInclusionCriteria,
   );
+
+  const isGlobalFilterEditing =
+    editingFilters?.some((filter) => filter.scope === "global") ?? false;
 
   const cancelFilterChanges = () => {
     updateGlobalFilter("timeRestriction", globalFilter.timeRestriction ?? null);
@@ -76,17 +83,25 @@ const GlobalFilterPanel = ({
 
     const hasLocalFilter = hasLocalTimeRestrictionFilter();
 
-    onHandleWarning({
+    onHandleConfirmation({
+      type: "update",
       filterName,
       value,
       hasLocalFilter,
-      isDeleteAction: false,
     });
   };
 
+  useEffect(() => {
+    if (hasNoTimeRestriction && isGlobalFilterEditing)
+      stopEditing({
+        scope: "global",
+        filterName: "timeRestriction",
+      });
+  }, [hasNoTimeRestriction, isGlobalFilterEditing, stopEditing]);
+
   return (
     <Card
-      className={`py-3 ${hasNoTimeRestriction ? "pointer-events-none select-none" : ""}`}
+      className={`py-3 ${hasNoTimeRestriction ? "pointer-events-none select-none bg-gray-50 opacity-50" : ""}`}
     >
       <div className="flex flex-col">
         <div className="flex gap-3">
@@ -120,54 +135,52 @@ const GlobalFilterPanel = ({
                   label={buttonLabels.delete}
                   type="tertiary"
                   onClick={() => {
-                    onHandleWarning({
+                    onHandleConfirmation({
+                      type: "delete",
                       filterName: "timeRestriction",
-                      value: null,
-                      hasLocalFilter: false,
-                      isDeleteAction: true,
                     });
                   }}
                 />
               )}
-              {!hasNoTimeRestriction &&
-                (isGlobalFilterEditing ? (
-                  <div className="flex gap-2">
-                    <Button
-                      id={"global-btn"}
-                      label={buttonLabels.cancel}
-                      type="tertiary"
-                      onClick={cancelFilterChanges}
-                    />
-                    <Button
-                      id={"global-btn"}
-                      label={buttonLabels.confirm}
-                      type="tertiary"
-                      isActive={isFilterComplete}
-                      onClick={() => {
-                        handleGlobalFilterChange(
-                          "timeRestriction",
-                          globalFilterTemp,
-                        );
-                      }}
-                    />
-                  </div>
-                ) : (
+
+              {isGlobalFilterEditing ? (
+                <div className="flex gap-2">
                   <Button
                     id={"global-btn"}
-                    label={
-                      globalFilter.timeRestriction
-                        ? buttonLabels.edit
-                        : buttonLabels.setFilter
-                    }
+                    label={buttonLabels.cancel}
                     type="tertiary"
+                    onClick={cancelFilterChanges}
+                  />
+                  <Button
+                    id={"global-btn"}
+                    label={buttonLabels.confirm}
+                    type="tertiary"
+                    isActive={isFilterComplete}
                     onClick={() => {
-                      startEditing({
-                        scope: "global",
-                        filterName: "timeRestriction",
-                      });
+                      handleGlobalFilterChange(
+                        "timeRestriction",
+                        globalFilterTemp,
+                      );
                     }}
                   />
-                ))}
+                </div>
+              ) : (
+                <Button
+                  id={"global-btn"}
+                  label={
+                    globalFilter.timeRestriction
+                      ? buttonLabels.edit
+                      : buttonLabels.setFilter
+                  }
+                  type="tertiary"
+                  onClick={() => {
+                    startEditing({
+                      scope: "global",
+                      filterName: "timeRestriction",
+                    });
+                  }}
+                />
+              )}
             </div>
           </div>
         </div>

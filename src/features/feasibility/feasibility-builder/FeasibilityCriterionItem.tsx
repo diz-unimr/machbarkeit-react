@@ -2,18 +2,18 @@
 SPDX-License-Identifier: AGPL-3.0-or-later */
 
 import { useEffect, useState } from "react";
-import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
-import type { CriterionNode } from "./type";
-import closeIcon from "@assets/close-icon.svg";
-import warningIcon from "@assets/warning-icon.svg";
-import { warningMessages } from "@/app/constants/uiTexts";
 import type { DraggableAttributes } from "@dnd-kit/core";
 import type { SyntheticListenerMap } from "@dnd-kit/core/dist/hooks/utilities";
-import ArrowButton from "@/components/ui/buttons/ArrowButton";
+import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
+import closeIcon from "@assets/close-icon.svg";
+import warningIcon from "@assets/warning-icon.svg";
 import LocalFilterPanel from "@/features/filters/LocalFilterPanel";
-import type { TimeRangeType } from "@/features/filters/controls/type";
-import { getModuleName } from "@/app/utils/moduleUtils";
+import ArrowButton from "@/components/ui/buttons/ArrowButton";
+import type { CriterionNode } from "./types";
+import type { TimeRangeType } from "@/features/filters/controls/types";
 import useFilterStore from "@/app/store/filter-store";
+import { warningMessages } from "@/app/constants/uiTexts";
+import { getModuleName } from "@/app/utils/moduleUtils";
 import { getIncompleteFilterCount } from "@/app/utils/getIncompleteFilterCount";
 
 type DragProps = {
@@ -43,9 +43,6 @@ const FeasibilityCriterionItem = ({
     isDragging: false,
   },
 }: FeasibilityCriterionItemProps) => {
-  const editingFilters = useFilterStore((s) => s.editingFilters);
-  const removeCriterion = useSelectedCriteriaStore((s) => s.removeCriterion);
-  const toggleLogic = useSelectedCriteriaStore((s) => s.toggleLogic);
   const [isExpanded, setIsExpanded] = useState<boolean>(
     !!(
       item.isExpanded ||
@@ -53,6 +50,10 @@ const FeasibilityCriterionItem = ({
       item.criterion.valueDefinition
     ),
   );
+
+  const editingFilters = useFilterStore((s) => s.editingFilters);
+  const removeCriterion = useSelectedCriteriaStore((s) => s.removeCriterion);
+  const toggleLogic = useSelectedCriteriaStore((s) => s.toggleLogic);
 
   const isDiagnosis = getModuleName(item.criterion.moduleId) === "Diagnose";
   const isOr = logic === "OR";
@@ -159,7 +160,7 @@ const FeasibilityCriterionItem = ({
       </li>
       {logic ? (
         <div
-          className={`z-100 pt-2 ${isOr ? "absolute -translate-y-1/2" : "flex relative"}`}
+          className={`z-10 pt-2 ${isOr ? "absolute -translate-y-1/2" : "flex relative"}`}
         >
           <button
             key={"logic-" + index}

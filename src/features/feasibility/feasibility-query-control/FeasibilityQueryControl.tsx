@@ -2,140 +2,169 @@
 /* SPDX-FileCopyrightText: Nattika Jugkaeo <nattika.jugkaeo@uni-marburg.de>
 SPDX-License-Identifier: AGPL-3.0-or-later */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { CircleAlert } from "lucide-react";
 import { Button } from "@components/ui/buttons/Button";
 import ButtonContainer from "@components/ui/buttons/ฺButtonContainer";
-import type { FeasibilityQueryData } from "@features/feasibility/feasibility-builder/type";
+import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
+import type {
+  FeasibilityQueryData,
+  SelectedCriteria,
+} from "@/features/feasibility/feasibility-builder/types";
+import { useFeasibilityQuery } from "@/app/hooks/useFeasibilityQuery";
+import { useResetQueryData } from "@/app/hooks/useResetQueryData";
+import { useConfirmation } from "@/app/hooks/useConfirmation";
+import useSavedQueries from "@/app/hooks/useSavedQueries";
+import { useConfirmDuplicateName } from "@/app/hooks/useConfirmDuplicateName";
+import useFilterStore from "@/app/store/filter-store";
 import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
 import useFeasibilityQueryStore from "@/app/store/feasibility-query-store";
-import feasibilityQuery from "@app/services/feasibility-service";
-import loadingSpinnerIcon from "@assets/loading_spinner.svg";
-import useGlobalFilterStore from "@/app/store/filter-store";
-import { AxiosError } from "axios";
-import { buttonLabels, resultTexts } from "@/app/constants/uiTexts";
+import { buttonLabels, validationMessages } from "@/app/constants/uiTexts";
+import { getIncompleteFilterCount } from "@/app/utils/getIncompleteFilterCount";
 
 const FeasibilityQueryControl = ({
   completedFilter,
   createQueryData,
-  onResetAllData,
 }: {
   completedFilter: boolean;
-  createQueryData: () => FeasibilityQueryData | null;
-  onResetAllData: () => void;
+  createQueryData: (
+    name: string,
+    selectedCriteria: SelectedCriteria,
+  ) => FeasibilityQueryData | null;
 }) => {
-  const abortController = useRef<AbortController | null>(null);
-  const isQueryRunning = useFeasibilityQueryStore((s) => s.isQueryRunning);
-  const startQueryRunning = useFeasibilityQueryStore(
-    (s) => s.startQueryRunning,
-  );
-  const stopQueryRunning = useFeasibilityQueryStore((s) => s.stopQueryRunning);
-  const [queryResult, setQueryResult] = useState<number | null>(null);
-  const [errorMessageResult, setErrorMessageResult] = useState<string | null>(
-    null,
-  );
   const selectedInclusionCriteria = useSelectedCriteriaStore(
     (s) => s.selectedInclusionCriteria,
   );
-  const clearSelectedCriteria = useSelectedCriteriaStore(
-    (s) => s.clearSelectedCriteria,
+
+  const [isButtonHovered, setIsButtonHovered] = useState(false);
+  const [queryName, setQueryName] = useState<string>(
+    selectedInclusionCriteria.name || "",
   );
-  const globalFilter = useGlobalFilterStore((s) => s.globalFilter);
 
-  const clearRunningQuery = () => {
-    abortController.current?.abort();
-    abortController.current = null;
-    stopQueryRunning();
-    setQueryResult(null);
-    setErrorMessageResult(null);
-  };
+  const { resetQueryData } = useResetQueryData();
+  const { startQuery, stopQuery, clearRunningQuery } = useFeasibilityQuery();
+  const editingFilters = useFilterStore((s) => s.editingFilters);
+  const globalFilter = useFilterStore((s) => s.globalFilter);
+  const isQueryRunning = useFeasibilityQueryStore((s) => s.isQueryRunning);
+  const { saveQuery } = useSavedQueries();
+  const { confirmationModal, requestConfirmation, handleConfirmationChoice } =
+    useConfirmation();
+  const { confirmDuplicateName } = useConfirmDuplicateName(requestConfirmation);
 
-  const toggleQuery = async () => {
+  const incompleteFilterCount = getIncompleteFilterCount({
+    scope: "all",
+    editingFilters: editingFilters,
+    criteria: selectedInclusionCriteria.criteria,
+  });
+
+  const toggleQuery = async (name: string) => {
     if (isQueryRunning) {
       // Stop Query
-      clearRunningQuery();
+      stopQuery();
       return;
     }
     // Start Query
-    const queryData = createQueryData();
+    const queryData = createQueryData(name, selectedInclusionCriteria);
     if (!queryData) return;
-    startQueryRunning();
+    startQuery(queryData);
+  };
 
-    // abort old controller
-    abortController.current?.abort();
-    // create new controller
-    const controller = new AbortController();
-    abortController.current = controller;
+  const handleSaveQuery = async () => {
+    const fileName = queryName.trim();
+    const queryData = createQueryData(fileName, selectedInclusionCriteria);
+    if (!queryData) return;
 
-    try {
-      const [numberOfPatients, errorMessage] = await feasibilityQuery(
-        queryData,
-        controller,
-      );
+    setQueryName(fileName.trim());
 
-      setQueryResult(numberOfPatients);
-      setErrorMessageResult(errorMessage);
-    } catch (error) {
-      if ((error as AxiosError).name !== "AbortError") {
-        setErrorMessageResult("Unexpected error");
+    const result = await saveQuery(fileName, queryData, confirmDuplicateName);
+
+    if (!result.success) {
+      if (result.error === "NAME_REQUIRED") {
+        console.error("Query name is required.");
+        return;
       }
-    } finally {
-      stopQueryRunning();
+      if (result.error === "CANCELLED") {
+        return;
+      }
     }
   };
 
-  const resetAllData = () => {
-    abortController.current?.abort();
-    abortController.current = null;
-    clearSelectedCriteria();
-    stopQueryRunning();
-    setQueryResult(null);
-    setErrorMessageResult(null);
-    onResetAllData();
-  };
+  const isButtonActive =
+    incompleteFilterCount === 0 &&
+    selectedInclusionCriteria.criteria.length > 0;
 
-  const isResetActived =
-    selectedInclusionCriteria.criteria.length > 0 ||
-    !!globalFilter.timeRestriction;
+  useEffect(() => {
+    resetQueryData();
+  }, []);
+
+  useEffect(() => {
+    setQueryName(selectedInclusionCriteria.name || "");
+  }, [selectedInclusionCriteria.name]);
 
   useEffect(() => {
     clearRunningQuery();
   }, [selectedInclusionCriteria, globalFilter]);
 
   return (
-    <div className="flex h-15 bg-white border-b-[1.5px] border-(--color-border)">
-      <div className="flex w-full max-w-240 justify-between m-auto px-8">
-        <div className="flex w-full h-12.5 items-center px-2">
-          <span className="font-medium mr-2">{resultTexts.patientCount}</span>
-          <span>
-            {isQueryRunning && <img src={loadingSpinnerIcon} />}
-            {!isQueryRunning &&
-              (queryResult !== null
-                ? queryResult <= 3
-                  ? resultTexts.insufficientResult
-                  : queryResult
-                : errorMessageResult || "-")}
-          </span>
+    <div className="relative flex h-15 bg-white border-b-[1.5px] border-(--color-border)">
+      <div className="flex w-full max-w-240 justify-between items-center m-auto px-8">
+        <div className="flex flex-col w-full min-h-9 px-2">
+          <input
+            onChange={(e) => {
+              setQueryName(e.target.value);
+            }}
+            id="query-name"
+            type="text"
+            value={queryName}
+            placeholder="Abfragename ( z.B. Diabetes Typ 2 )"
+            className="flex min-w-20 w-full h-10! shrink-0 truncate rounded-md! border! border-[#D8DFE4]! outline-0 px-3 text-sm"
+          />
+          {isButtonHovered && isButtonActive && !queryName.trim() && (
+            <span className="absolute top-full -translate-y-1 flex gap-1 bg-white text-red-500 text-xs pl-2 mt-1 items-center">
+              <CircleAlert className="h-3.5 w-3.5" color="#fb2c36" />{" "}
+              {validationMessages.nameRequired}
+            </span>
+          )}
         </div>
         <ButtonContainer className="p-0">
-          {/* Warning Modal */}
-          <Button
-            id="reset-query"
-            type="secondary"
-            label={buttonLabels.reset.toLocaleUpperCase("de-DE")}
-            className="text-black"
-            isActive={isResetActived}
-            onClick={resetAllData}
-          />
+          <div className="relative inline-flex group">
+            <span
+              onMouseEnter={() => setIsButtonHovered(true)}
+              onMouseLeave={() => setIsButtonHovered(false)}
+            >
+              <Button
+                id={"save-query"}
+                label={buttonLabels.saveQuery}
+                type="secondary"
+                className="m-0! font-medium!"
+                isActive={isButtonActive && !!queryName.trim()}
+                onClick={handleSaveQuery}
+              />
+            </span>
+          </div>
           <Button
             id="start-query"
             type="primary"
             label={
               !isQueryRunning ? buttonLabels.startQuery : buttonLabels.stopQuery
             }
-            isActive={completedFilter}
-            onClick={toggleQuery}
+            isActive={
+              completedFilter && selectedInclusionCriteria.criteria.length > 0
+            }
+            onClick={() => {
+              const name = queryName.trim();
+              if (!queryName.trim()) setQueryName(name);
+              toggleQuery(name);
+            }}
           />
         </ButtonContainer>
+        <ConfirmationModal
+          open={confirmationModal.open}
+          title={confirmationModal.title}
+          message={confirmationModal.message}
+          options={confirmationModal.options}
+          onClick={handleConfirmationChoice}
+        />
       </div>
     </div>
   );

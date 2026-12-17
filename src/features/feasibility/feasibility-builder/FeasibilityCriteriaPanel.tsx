@@ -1,29 +1,30 @@
 /* SPDX-FileCopyrightText: Nattika Jugkaeo <nattika.jugkaeo@uni-marburg.de>
 SPDX-License-Identifier: AGPL-3.0-or-later */
 
-import ArrowButton from "@components/ui/buttons/ArrowButton";
-import accordionArrow from "@assets/accordion-arrow.svg";
-import Card from "@components/ui/Card";
-import useCriteriaDnD from "./hooks/useCriteriaDnD";
 import FeasibilityCriteriaSortableList from "./FeasibilityCriteriaSortableList";
-import type { CriterionNode, SelectedCriteria } from "./type";
+import Card from "@/components/ui/Card";
+import { Button } from "@/components/ui/buttons/Button";
+import type { SelectedCriteria } from "./types";
+import { useFeasibilityQuery } from "@/app/hooks/useFeasibilityQuery";
+import useCriteriaDnD from "./hooks/useCriteriaDnD";
+import { useSelectedCriteriaStore } from "@app/store/selected-criteria-store";
+import { buttonLabels } from "@/app/constants/uiTexts";
 
 type FeasibilityCriteriaPanelProps = {
   label: string;
   selectedCriteria: SelectedCriteria;
-  isPanelExpanded: boolean;
-  onToggleCriteriaPanel: () => void;
-  onToggleCriterionItem: (item: CriterionNode) => void;
   onRemoveCriterion: (uid: string) => void;
 };
 
 const FeasibilityCriteriaPanel = ({
   label,
   selectedCriteria,
-  isPanelExpanded,
-  onToggleCriteriaPanel,
   onRemoveCriterion,
 }: FeasibilityCriteriaPanelProps) => {
+  const clearSelectedCriteria = useSelectedCriteriaStore(
+    (s) => s.clearSelectedCriteria,
+  );
+  const { clearRunningQuery } = useFeasibilityQuery();
   const {
     dropZoneClasses,
     handleDragOver,
@@ -35,112 +36,56 @@ const FeasibilityCriteriaPanel = ({
     onRemoveCriterion(uid);
   };
 
+  const isResetActived = selectedCriteria.criteria.length > 0;
+
+  const resetQueryData = () => {
+    clearRunningQuery();
+    clearSelectedCriteria();
+  };
+
   return (
-    <div
-      className="flex flex-col overflow-hidden"
-      style={{
-        height: isPanelExpanded ? "100%" : "fit-content",
-        borderBottom: !isPanelExpanded
-          ? "1.5px solid var(--color-border)"
-          : undefined,
-      }}
-    >
-      <div className="flex justify-between p-2">
-        <p className="text-lg font-medium">{label}</p>
-        <ArrowButton
-          id="characteristic-btn"
-          image={accordionArrow}
-          mode="rotate-left"
-          isExpanded={isPanelExpanded}
-          onClick={onToggleCriteriaPanel}
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex justify-between items-center">
+        <p className="shrink-0 p-2 text-lg font-medium">Einschlusskriterien</p>
+        <Button
+          id="reset-query"
+          type="tertiary"
+          label={buttonLabels.resetCriteria}
+          className="text-gray-700 font-medium"
+          isActive={isResetActived}
+          onClick={resetQueryData}
         />
       </div>
-      <div className={`min-h-0 ${isPanelExpanded ? "flex-1" : "hidden"}`}>
-        <Card
-          className="flex flex-col flex-1 h-full" /* min-h-0 */
-          bodyClassName="bg-gray-50 flex flex-col flex-1 min-h-0 overflow-hidden"
+
+      <Card className="flex-1 min-h-0">
+        <div
+          className={`flex flex-1 min-h-0 flex-col overflow-y-auto ${dropZoneClasses(
+            "inclusionCriteria",
+          )} ${
+            selectedCriteria.criteria.length === 0
+              ? "items-center justify-center"
+              : ""
+          }`}
+          onDragOver={handleDragOver("inclusionCriteria")}
+          onDragLeave={handleDragLeave("inclusionCriteria")}
+          onDrop={handleCriteriaDrop("inclusionCriteria")}
         >
-          <div
-            className={`"h-full" ${dropZoneClasses("inclusionCriteria")} ${
-              selectedCriteria.criteria.length === 0 ? "justify-center" : ""
-            } flex-1 overflow-y-auto`}
-            onDragOver={handleDragOver("inclusionCriteria")}
-            onDragLeave={handleDragLeave("inclusionCriteria")}
-            onDrop={handleCriteriaDrop("inclusionCriteria")}
-          >
-            {selectedCriteria.criteria.length === 0 ? (
-              <p className="text-sm text-gray-500 text-center">
-                Merkmale hierher ziehen, um sie als {label} zu übernehmen.
-              </p>
-            ) : (
-              <div className="flex flex-col">
-                <FeasibilityCriteriaSortableList
-                  selectedCriteria={selectedCriteria}
-                  onRemove={(uid) => removeCriterion(uid)}
-                />
-              </div>
-            )}
-          </div>
-        </Card>
-      </div>
+          {selectedCriteria.criteria.length === 0 ? (
+            <p className="text-sm text-gray-500 text-center">
+              Merkmale hierher ziehen, um sie als {label} zu übernehmen.
+            </p>
+          ) : (
+            <div className="flex flex-col">
+              <FeasibilityCriteriaSortableList
+                selectedCriteria={selectedCriteria}
+                onRemove={(uid) => removeCriterion(uid)}
+              />
+            </div>
+          )}
+        </div>
+      </Card>
     </div>
   );
 };
-
-{
-  /* <div className="flex flex-col p-4 pt-2">
-        <div className="flex justify-between">
-          <p className="text-lg font-medium p-2">Ausschlusskriterien</p>
-          <ArrowButton
-            id="characteristic-btn"
-            image={accordionArrow}
-            mode="rotate-left"
-            width="28"
-            isExpanded={isExclusionCriteriaOpen}
-            onClick={onSetPanelStatus}
-          />
-        </div>
-        <Card bodyClassName="bg-gray-50">
-          <div
-            className={`${dropZoneClasses("exclusionCriteria")} ${exclusionCriteria.length === 0 ? "justify-center" : undefined}`}
-            onDragOver={handleDragOver("exclusionCriteria")}
-            onDragLeave={handleDragLeave("exclusionCriteria")}
-            onDrop={handleCriteriaDrop("exclusionCriteria")}
-          >
-            {exclusionCriteria.length === 0 ? (
-              <p className="text-sm text-gray-500 text-center">
-                Merkmale hierher ziehen, um sie als Ausschlusskriterien zu
-                übernehmen.
-              </p>
-            ) : (
-              <ul className="flex flex-col gap-2">
-                {exclusionCriteria.map((item) => (
-                  <li
-                    key={item.uid}
-                    className="flex justify-between items-center rounded border border-gray-200 bg-white px-3 py-2 text-sm"
-                  >
-                    <div className="flex gap-3 items-center">
-                      <p className="font-medium text-gray-800">
-                        {item.criterion.termCodes?.[0]?.code}
-                      </p>
-                      <p className="text-sm text-gray-500">
-                        {item.criterion.display}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      className="text-xs text-red-500 hover:underline"
-                      onClick={() => removeCriterion("exclusionCriteria", item.uid)}
-                    >
-                      Entfernen
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </Card>
-      </div> */
-}
 
 export default FeasibilityCriteriaPanel;

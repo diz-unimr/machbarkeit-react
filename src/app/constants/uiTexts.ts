@@ -5,10 +5,11 @@ export const buttonLabels = {
   saveQuery: "Abfrage speichern",
   save: "Speichern",
   confirm: "Bestätigen",
+  overwrite: "Überschreiben",
   cancel: "Abbrechen",
   delete: "Löschen",
   edit: "Bearbeiten",
-  reset: "Zurücksetzen",
+  resetCriteria: "Kriterien zurücksetzen",
   startQuery: "Abfrage Starten",
   stopQuery: "Abfrage Stoppen",
   setFilter: "Filter setzen",
@@ -23,21 +24,20 @@ export const buttonLabels = {
 export const titleTexts = {
   deleteGlobalFilter: "Globalen Filter löschen",
   applyGlobalFilter: "Globalen Filter anwenden",
-  saveQuery: "Aktuelle Abfrage speichern",
+  QueryJobsCard: "Abfrageverlauf",
+  savedQueriesCard: "Gespeicherte Abfragen",
+  saveQuery: "Abfrage speichern",
+  deleteQuery: "Abfrage löschen",
+  overwriteQuery: "Abfrage überschreiben?",
 } as const;
 
-export const validationMessages = {
-  minGreaterThanMax:
-    "Der minimale Wert muss kleiner als der maximale Wert sein.",
-  minSelection: "Bitte wählen Sie mindestens einen Wert aus.",
-} as const;
-
-export const warningMessages = {
-  incompletedFilterCount: "Nicht bestätigte Filter: ",
-  incompletedFilterAction: "Bitte bestätigen Sie den Filter",
-  noTimeReference:
-    "Für die ausgewählten Kriterien ist kein Zeitbezug verfügbar.",
-} as const;
+export const subtitleTexts = {
+  QueryJobsCard: "Durchgeführte Abfragen und deren Ergebnisse",
+  savedQueriesCard: "Gespeicherte Abfragen zur Wiederverwendung",
+  saveQuery: "Einschlusskriterien speichern und später wiederverwenden.",
+  deleteQuery: "Gespeicherte Abfrage entfernen",
+  saveQueryJobs: "Abfrage speichern und später wiederverwenden.",
+};
 
 export const confirmationMessages = {
   deleteGlobalFilter:
@@ -47,6 +47,21 @@ export const confirmationMessages = {
     "Einige Kriterien verwenden derzeit lokale Filter. Möchten Sie nur bestehende globale Filter aktualisieren oder alle Filter ersetzen?",
   applyGlobalFilterToAll:
     "Möchten Sie den neuen globalen Filter auf alle Kriterien anwenden?",
+} as const;
+
+export const validationMessages = {
+  minGreaterThanMax:
+    "Der minimale Wert muss kleiner als der maximale Wert sein.",
+  minSelection: "Bitte wählen Sie mindestens einen Wert aus.",
+  nameRequired: "Bitte geben Sie einen Namen ein, um die Abfrage zu speichern.",
+  nameDuplicated: "Dieser Name ist bereits vorhanden.",
+} as const;
+
+export const warningMessages = {
+  incompletedFilterCount: "Nicht bestätigte Filter: ",
+  incompletedFilterAction: "Bitte bestätigen Sie den Filter",
+  noTimeReference:
+    "Für die ausgewählten Kriterien ist kein Zeitbezug verfügbar.",
 } as const;
 
 export const placeholderTexts = {
@@ -65,10 +80,12 @@ export const commonTexts = {
   globalTimeRange: "Globaler Zeitraum: ",
   noFilter: "Kein Filter",
   noData: "Keine Daten",
+  noQueries: "Keine Abfragen vorhanden",
   loading: "Laden...",
   value: "wert",
   max: "max",
   min: "min",
   from: "von",
   to: "bis",
+  unnamedQuery: "Unbenannte Abfrage",
 } as const;

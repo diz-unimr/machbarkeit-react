@@ -3,29 +3,29 @@ SPDX-License-Identifier: AGPL-3.0-or-later */
 
 import type {
   FeasibilityQueryData,
-  QueryCriterion,
-} from "@/features/feasibility/feasibility-builder/type";
-import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
+  FeasibilityQueryCriterion,
+  SelectedCriteria,
+} from "@/features/feasibility/feasibility-builder/types";
 import setCriterionContext from "./setCriterionContext";
 import type {
   ConceptType,
   QuantityType,
-} from "@/features/filters/controls/type";
+} from "@/features/filters/controls/types";
 import { buildAttributeFilters } from "@/features/filters/diagnosisFilterUtils";
 
-const createQueryData = (): FeasibilityQueryData | null => {
-  const selectedInclusionCriteria =
-    useSelectedCriteriaStore.getState().selectedInclusionCriteria;
-
-  if (!selectedInclusionCriteria?.criteria?.length) return null;
+const createQueryData = (
+  name: string,
+  selectedCriteria: SelectedCriteria,
+): FeasibilityQueryData | null => {
+  if (!selectedCriteria?.criteria?.length) return null;
   const queryData: FeasibilityQueryData = {
     version: "1.0.0",
-    display: "Feasibility Query",
-    inclusionCriteria: [] as QueryCriterion[][],
-    exclusionCriteria: [] as QueryCriterion[][],
+    display: name,
+    inclusionCriteria: [] as FeasibilityQueryCriterion[][],
+    exclusionCriteria: [] as FeasibilityQueryCriterion[][],
   };
 
-  const criteriaWithContext = selectedInclusionCriteria.criteria
+  const criteriaWithContext = selectedCriteria.criteria
     .map((c) => {
       if (c.criterion.context) return c;
       else return { ...c, criterion: setCriterionContext(c.criterion) };
@@ -33,7 +33,11 @@ const createQueryData = (): FeasibilityQueryData | null => {
     .filter((c) => c !== undefined);
 
   const criteriaWithAttributeFilters = criteriaWithContext.map((c) => {
-    if (!c.criterion.attributeFilters) return c;
+    if (
+      !c.criterion.attributeFilters ||
+      c.criterion.attributeFilters.length === 0
+    )
+      return c;
 
     const attributeFilters = buildAttributeFilters(c.criterion);
 
@@ -79,8 +83,8 @@ const createQueryData = (): FeasibilityQueryData | null => {
     isLocalFilter: criterion.isLocalFilter ?? false,
   };
 
-  const logics = selectedInclusionCriteria.logics;
-  let group = [criteria] as QueryCriterion[];
+  const logics = selectedCriteria.logics;
+  let group = [criteria] as FeasibilityQueryCriterion[];
 
   for (let i = 0; i < logics.length; i++) {
     const criterion = criteriaWithAttributeFilters[i + 1]?.criterion;

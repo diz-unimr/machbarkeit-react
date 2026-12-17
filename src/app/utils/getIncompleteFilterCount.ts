@@ -5,13 +5,7 @@ import type { EditingFilter } from "@/app/store/filter-store";
 import type {
   DropZone,
   CriterionNode,
-} from "@/features/feasibility/feasibility-builder/type";
-
-/* type UnconfirmedFilter = {
-  scope: "global" | "local";
-  criterionUid?: string;
-  filterName: string;
-}; */
+} from "@/features/feasibility/feasibility-builder/types";
 
 type UnconfirmedFiltersProps =
   | {

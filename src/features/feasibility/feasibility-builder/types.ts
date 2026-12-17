@@ -1,0 +1,43 @@
+/* SPDX-FileCopyrightText: Nattika Jugkaeo <nattika.jugkaeo@uni-marburg.de>
+	SPDX-License-Identifier: AGPL-3.0-or-later */
+
+import type {
+  ConceptType,
+  QuantityType,
+  TimeRangeType,
+} from "@/features/filters/controls/types";
+import type { AttributeFilter, Criterion } from "@/app/types/ontologyTypes";
+
+export type DropZone = "inclusionCriteria" | "exclusionCriteria";
+
+export type CriterionNode = {
+  uid: string;
+  criterion: Criterion;
+  isExpanded: boolean;
+};
+
+export type LogicOperator = "AND" | "OR";
+
+export type SelectedCriteria = {
+  name: string;
+  criteriaType: string;
+  criteria: CriterionNode[];
+  logics: LogicOperator[];
+};
+
+export type FeasibilityQueryCriterion = {
+  id: Criterion["id"];
+  termCodes: Criterion["termCodes"];
+  context: Criterion["context"];
+  valueFilter?: ConceptType["valueFilter"] | QuantityType["valueFilter"];
+  attributeFilters?: AttributeFilter[];
+  timeRestriction?: TimeRangeType["timeRestriction"];
+  isLocalFilter?: boolean;
+};
+
+export type FeasibilityQueryData = {
+  version: string;
+  display: string;
+  inclusionCriteria?: FeasibilityQueryCriterion[][];
+  exclusionCriteria?: FeasibilityQueryCriterion[][];
+};

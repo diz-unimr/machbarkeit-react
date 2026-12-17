@@ -1,7 +1,7 @@
 /* SPDX-FileCopyrightText: Nattika Jugkaeo <nattika.jugkaeo@uni-marburg.de>
 	SPDX-License-Identifier: AGPL-3.0-or-later */
 
-import type { Criterion, ModuleColorProps } from "@app/types/ontologyType";
+import type { Criterion, ModuleColorProps } from "@/app/types/ontologyTypes";
 
 const matchesSearchTerm = (node: Criterion, term: string) => {
   if (!node.selectable) return false;
@@ -37,11 +37,18 @@ export const collectMatches = (
   term: string,
 ): Criterion[] => {
   const results: Criterion[] = [];
+  const exitingCodes = new Set<string>();
 
   const traverse = (node: Criterion) => {
     if (matchesSearchTerm(node, term)) {
-      results.push(cloneSubtree(node));
-      return; // avoid duplicate copies of descendants
+      const key = `${node.termCodes[0].system}|${node.termCodes[0].code}`;
+      // check if duplicate
+      if (!exitingCodes.has(key)) {
+        exitingCodes.add(key);
+        results.push(cloneSubtree(node));
+      }
+
+      return;
     }
 
     node.children?.forEach(traverse);

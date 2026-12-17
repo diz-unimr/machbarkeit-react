@@ -7,15 +7,15 @@ import type {
   DropZone,
   LogicOperator,
   SelectedCriteria,
-} from "@features/feasibility/feasibility-builder/type";
+} from "@/features/feasibility/feasibility-builder/types";
 import type { Active, Over } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
 import type {
   ConceptType,
   QuantityType,
   TimeRangeType,
-} from "@features/filters/controls/type";
-import type { AttributeFilterConcept, Coding } from "../types/ontologyType";
+} from "@/features/filters/controls/types";
+import type { AttributeFilterConcept, Coding } from "../types/ontologyTypes";
 import useFilterStore from "./filter-store";
 
 export type SelectedValueFilterProps =
@@ -93,11 +93,13 @@ const stopEditingForCriterion = (item: CriterionNode, zone: DropZone) => {
 export const useSelectedCriteriaStore = create<SelectedCriteriaStore>(
   (set) => ({
     selectedInclusionCriteria: {
+      name: "",
       criteriaType: "inclusionCriteria",
       criteria: [],
       logics: [],
     },
     selectedExclusionCriteria: {
+      name: "",
       criteriaType: "exclusionCriteria",
       criteria: [],
       logics: [],
@@ -420,11 +422,13 @@ export const useSelectedCriteriaStore = create<SelectedCriteriaStore>(
     clearSelectedCriteria: () => {
       set({
         selectedInclusionCriteria: {
+          name: "",
           criteriaType: "inclusionCriteria",
           criteria: [],
           logics: [],
         },
         selectedExclusionCriteria: {
+          name: "",
           criteriaType: "exclusionCriteria",
           criteria: [],
           logics: [],
