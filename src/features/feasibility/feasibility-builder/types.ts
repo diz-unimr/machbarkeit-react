@@ -19,7 +19,7 @@ export type CriterionNode = {
 export type LogicOperator = "AND" | "OR";
 
 export type SelectedCriteria = {
-  name: string; 
+  name: string;
   criteriaType: string;
   criteria: CriterionNode[];
   logics: LogicOperator[];

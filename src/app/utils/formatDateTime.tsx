@@ -30,7 +30,7 @@ export const formatTimeRangeLabel = (
 
 export const formatDateTime = (dateString: string) => {
   if (!dateString) return { date: "-", time: "-" };
-  
+
   const date = new Date(dateString);
 
   return {

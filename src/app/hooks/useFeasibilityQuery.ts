@@ -14,13 +14,10 @@ export const useFeasibilityQuery = () => {
     (s) => s.startQueryRunning,
   );
   const stopQueryRunning = useFeasibilityQueryStore((s) => s.stopQueryRunning);
-  const setPatientCount = useFeasibilityQueryStore(
-    (s) => s.setPatientCount,
-  );
+  const setPatientCount = useFeasibilityQueryStore((s) => s.setPatientCount);
   const setErrorMessageResult = useFeasibilityQueryStore(
     (s) => s.setErrorMessageResult,
   );
-
 
   const clearRunningQuery = () => {
     abortController.current?.abort();
@@ -53,7 +50,7 @@ export const useFeasibilityQuery = () => {
 
       if (controller.signal.aborted) return;
 
-      setPatientCount(numberOfPatients)
+      setPatientCount(numberOfPatients);
       setErrorMessageResult(errorMessage);
     } catch (error) {
       if ((error as AxiosError).name !== "AbortError") {

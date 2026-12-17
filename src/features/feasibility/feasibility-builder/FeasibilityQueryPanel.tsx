@@ -47,7 +47,7 @@ const FeasibilityQueryPanel = () => {
     editingFilters: editingFilters,
     criteria: selectedInclusionCriteria.criteria,
   });
-  
+
   const getConfirmationConfig = (
     action: GlobalFilterAction,
   ): ConfirmationConfig => {
