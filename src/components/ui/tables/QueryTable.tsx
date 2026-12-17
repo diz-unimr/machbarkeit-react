@@ -22,8 +22,6 @@ type TableCellProps = {
   className?: string;
 };
 
-
-
 // Header
 export const TableHeader = ({
   children,

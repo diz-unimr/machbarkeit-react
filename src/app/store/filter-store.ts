@@ -32,8 +32,7 @@ type FilterStore = {
 const useFilterStore = create<FilterStore>((set) => ({
   globalFilter: {
     timeRestriction: null,
-    /* caseType: "no filter",
-    isEditing: false, */
+    /* caseType: "no filter" */
   },
 
   editingFilters: [],

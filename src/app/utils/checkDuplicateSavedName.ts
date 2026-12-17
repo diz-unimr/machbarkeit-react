@@ -7,6 +7,7 @@ const findDuplicateSavedQueryId = (newName: string, excludeId?: string) => {
   const savedQueries = useQueryManagementStore.getState().savedQueries;
 
   const normalizedName = newName.trim().toLowerCase();
+
   if (!normalizedName) return undefined;
 
   return savedQueries.find(

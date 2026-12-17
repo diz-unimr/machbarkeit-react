@@ -7,12 +7,6 @@ import type {
   CriterionNode,
 } from "@/features/feasibility/feasibility-builder/types";
 
-/* type UnconfirmedFilter = {
-  scope: "global" | "local";
-  criterionUid?: string;
-  filterName: string;
-}; */
-
 type UnconfirmedFiltersProps =
   | {
       scope: "all";

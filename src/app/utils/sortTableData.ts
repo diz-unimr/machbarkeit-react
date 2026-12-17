@@ -16,14 +16,6 @@ const compareValues = (
     return valueA - valueB;
   }
 
-  /* if (typeof valueA === "boolean" && typeof valueB === "boolean") {
-    return Number(valueA) - Number(valueB);
-  }
-
-  if (valueA instanceof Date && valueB instanceof Date) {
-    return valueA.getTime() - valueB.getTime();
-  } */
-
   return String(valueA).localeCompare(String(valueB), "de", {
     sensitivity: "base",
     numeric: true,

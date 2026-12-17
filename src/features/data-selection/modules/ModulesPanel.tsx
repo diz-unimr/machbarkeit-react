@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-/* SPDX-FileCopyrightText: Nattika Jugkaeo <nattika.jugkaeo@uni-marburg.de> */
+/* SPDX-FileCopyrightText: Nattika Jugkaeo <nattika.jugkaeo@uni-marburg.de>
+SPDX-License-Identifier: AGPL-3.0-or-later */
 
 import { useEffect, useMemo, useState } from "react";
 import type { Module } from "@/app/types/ontologyTypes";

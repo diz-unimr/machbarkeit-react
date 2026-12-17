@@ -17,7 +17,6 @@ const useCriteriaDnD = () => {
 
   const dropZoneClasses = useCallback(
     (zone: DropZone) =>
-      /* min-h-[180px] */
       `flex flex-col gap-3 border-2 border-dashed rounded-md px-4 py-4 transition-colors ${
         activeZone === zone
           ? "border-blue-500 bg-blue-50"

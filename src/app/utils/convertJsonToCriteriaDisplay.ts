@@ -6,7 +6,7 @@ import type {
   SelectedCriteria,
 } from "@/features/feasibility/feasibility-builder/types";
 import generateUID from "./generateUID";
-import { getConcept } from "../services/ontologyService";
+import { getConcept } from "../services/ontology-service";
 import { getModuleColor } from "./moduleUtils";
 import { getDiagnosisPriorityCode } from "../constants/diagnosisPriorityCodes";
 import type { AttributeFilterConcept, Criterion } from "../types/ontologyTypes";
