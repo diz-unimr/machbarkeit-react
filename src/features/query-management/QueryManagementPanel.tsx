@@ -8,7 +8,7 @@ import SavedQueries from "./SavedQueries";
 import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
 import SaveQueryModal from "@/components/ui/modals/SaveQueryModal";
 import type { ConfirmationConfig } from "@/components/ui/modals/types";
-import type { QueryReference, SavedQuery } from "./types";
+import type { QueryReference } from "./types";
 import useSavedQueries, {
   type RenameResult,
 } from "@/app/hooks/useSavedQueries";
@@ -17,8 +17,6 @@ import { useConfirmDuplicateName } from "@/app/hooks/useConfirmDuplicateName";
 import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
 import { titleTexts, subtitleTexts } from "@/app/constants/uiTexts";
 import { uiMessages } from "@/app/constants/uiMessages";
-import { toastMessages } from "@/app/constants/toastMessages";
-import { toastError, toastSuccess } from "@/app/utils/toastNotification";
 import handleSelectedQuery from "@/app/utils/loadSelectedQuery";
 
 type QueryManagementPanelProps = {
@@ -56,41 +54,31 @@ const QueryManagementPanel = ({ onFeasibility }: QueryManagementPanelProps) => {
   };
 
   const handleSaveQuery = async (fileName: string): Promise<boolean> => {
-    try {
-      const result = await saveQuery(
-        fileName,
-        selectedQuery!.query,
-        confirmDuplicateName,
-      );
+    const result = await saveQuery(
+      fileName,
+      selectedQuery!.query,
+      confirmDuplicateName,
+    );
 
-      if (!result.success) {
-        if (result.error === "NAME_REQUIRED") {
-          console.error("Query name is required.");
-          return false;
-        }
-        if (result.error === "CANCELLED") {
-          return false;
-        }
+    if (!result.success) {
+      if (result.error === "NAME_REQUIRED") {
+        console.error("Query name is required.");
+        return false;
       }
-
-      setSaveModalOpen(false);
-      setSelectedQuery(null);
-
-      toastSuccess(
-        toastMessages.success.saveQueryTitle,
-        toastMessages.success.saveQueryDescription(fileName),
-      );
-      return true;
-    } catch (_error) {
-      toastError(
-        toastMessages.error.saveQueryTitle,
-        toastMessages.error.saveQueryDescription,
-      );
-      return false;
+      if (result.error === "CANCELLED" || result.error === "SAVE_FAILED") {
+        return false;
+      }
     }
+
+    setSaveModalOpen(false);
+    setSelectedQuery(null);
+
+    return true;
   };
 
   const onDelete = async (queryReference: QueryReference) => {
+    if (!queryReference) return;
+
     const config: ConfirmationConfig = {
       title: titleTexts.deleteQuery,
       message: uiMessages.confirmDeleteQuery(queryReference.name),
@@ -99,30 +87,10 @@ const QueryManagementPanel = ({ onFeasibility }: QueryManagementPanelProps) => {
 
     const choice = await requestConfirmation(config);
 
-    if (choice === "cancel") return;
-    if (choice === "delete") {
-      if (!queryReference) {
-        toastError(
-          toastMessages.error.deleteQueryTitle,
-          toastMessages.error.deleteQueryDescription,
-        );
-        return;
-      }
+    if (choice !== "delete") return;
 
-      // Delete query
-      try {
-        deleteSavedQuery(queryReference.id);
-        toastSuccess(
-          toastMessages.success.deleteQueryTitle,
-          toastMessages.success.deleteQueryDescription(queryReference.name),
-        );
-      } catch (_error) {
-        toastError(
-          toastMessages.error.deleteQueryTitle,
-          toastMessages.error.deleteQueryDescription,
-        );
-      }
-    }
+    // Delete query
+    await deleteSavedQuery(queryReference.id, queryReference.name);
   };
 
   const onRename = async (id: string, name: string): Promise<RenameResult> => {
