@@ -84,6 +84,7 @@ const useOntologies = (
     if (!term) {
       return { criteria: baseTree, status };
     }
+
     const matchedNodes = collectMatches(baseTree, term);
 
     return { criteria: matchedNodes, status };

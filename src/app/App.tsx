@@ -24,7 +24,7 @@ function App() {
           unstyled: true,
           classNames: {
             toast:
-              "flex items-start gap-3 w-[360px] rounded-lg border border-gray-200 bg-white p-4 shadow-lg",
+              "flex items-start gap-3 w-[360px] max-h-[200px] overflow-y-auto rounded-lg border border-gray-200 bg-white p-4 shadow-lg",
             title: "text-sm font-semibold text-gray-800",
             description: "text-xs text-gray-500 mt-1",
             success:

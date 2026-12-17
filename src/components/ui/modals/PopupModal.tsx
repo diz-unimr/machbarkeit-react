@@ -29,7 +29,7 @@ const PopupModal = ({
         headerClassName="text-2xl border-b-1 border-gray-300"
         className="flex w-fit min-w-100 max-w-150 px-7"
       >
-        <p className="mt-2 mb-5 leading-relaxed whitespace-pre-line">
+        <p className="max-h-[200px] mt-2 mb-5 overflow-y-auto leading-relaxed whitespace-pre-line break-words">
           {message}
         </p>
         <div className="flex gap-3 justify-center">{children}</div>
