@@ -17,30 +17,17 @@ export type QueryJob = {
 
 export type SavedQuery = {
   id: string;
-  createdAt: string;
-  updatedAt: string;
+  name: string;
+  created: string;
+  lastUpdated: string;
   query: FeasibilityQueryData;
 };
 
-export type QueryReference =
-  | {
-      type: "queryJob";
-      id: string;
-      name: string;
-      query: FeasibilityQueryData;
-    }
-  | {
-      type: "savedQuery";
-      id: string;
-      name: string;
-      query: FeasibilityQueryData;
-    }
-  | {
-      type: "draftQuery";
-      id: string;
-      name: string;
-      query: FeasibilityQueryData;
-    };
+export type QueryReference = {
+  id: string;
+  name: string;
+  query: FeasibilityQueryData;
+};
 
 export type Attribute<T> = {
   sortId?: string;
