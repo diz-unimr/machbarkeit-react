@@ -19,14 +19,8 @@ import { useConfirmDuplicateName } from "@/app/hooks/useConfirmDuplicateName";
 import useFilterStore from "@/app/store/filter-store";
 import { useSelectedCriteriaStore } from "@/app/store/selected-criteria-store";
 import useFeasibilityQueryStore from "@/app/store/feasibility-query-store";
-import {
-  buttonLabels,
-  commonTexts,
-  validationMessages,
-} from "@/app/constants/uiTexts";
-import { toastMessages } from "@/app/constants/toastMessages";
+import { buttonLabels, validationMessages } from "@/app/constants/uiTexts";
 import { getIncompleteFilterCount } from "@/app/utils/getIncompleteFilterCount";
-import { toastError, toastSuccess } from "@/app/utils/toastNotification";
 
 const FeasibilityQueryControl = ({
   completedFilter,
@@ -56,7 +50,7 @@ const FeasibilityQueryControl = ({
   const { confirmationModal, requestConfirmation, handleConfirmationChoice } =
     useConfirmation();
   const { confirmDuplicateName } = useConfirmDuplicateName(requestConfirmation);
-  
+
   const incompleteFilterCount = getIncompleteFilterCount({
     scope: "all",
     editingFilters: editingFilters,
@@ -76,34 +70,22 @@ const FeasibilityQueryControl = ({
   };
 
   const handleSaveQuery = async () => {
-    const fileName = queryName.trim() || commonTexts.unnamedQuery;
+    const fileName = queryName.trim();
     const queryData = createQueryData(fileName, selectedInclusionCriteria);
     if (!queryData) return;
 
-    setQueryName(fileName.trim() || commonTexts.unnamedQuery);
+    setQueryName(fileName.trim());
 
-    try {
-      const result = await saveQuery(fileName, queryData, confirmDuplicateName);
+    const result = await saveQuery(fileName, queryData, confirmDuplicateName);
 
-      if (!result.success) {
-        if (result.error === "NAME_REQUIRED") {
-          console.error("Query name is required.");
-          return;
-        }
-        if (result.error === "CANCELLED") {
-          return;
-        }
+    if (!result.success) {
+      if (result.error === "NAME_REQUIRED") {
+        console.error("Query name is required.");
+        return;
       }
-
-      toastSuccess(
-        toastMessages.success.saveQueryTitle,
-        toastMessages.success.saveQueryDescription(fileName),
-      );
-    } catch (_error) {
-      toastError(
-        toastMessages.error.saveQueryTitle,
-        toastMessages.error.saveQueryDescription,
-      );
+      if (result.error === "CANCELLED") {
+        return;
+      }
     }
   };
 
@@ -124,9 +106,9 @@ const FeasibilityQueryControl = ({
   }, [selectedInclusionCriteria, globalFilter]);
 
   return (
-    <div className="flex h-15 bg-white border-b-[1.5px] border-(--color-border)">
+    <div className="relative flex h-15 bg-white border-b-[1.5px] border-(--color-border)">
       <div className="flex w-full max-w-240 justify-between items-center m-auto px-8">
-        <div className="relative flex flex-col w-full min-h-9 px-2">
+        <div className="flex flex-col w-full min-h-9 px-2">
           <input
             onChange={(e) => {
               setQueryName(e.target.value);
@@ -135,10 +117,10 @@ const FeasibilityQueryControl = ({
             type="text"
             value={queryName}
             placeholder="Abfragename ( z.B. Diabetes Typ 2 )"
-            className="min-w-20 w-full h-full shrink-0 truncate rounded-md! border! border-[#D8DFE4]! outline-0 px-3 text-sm"
+            className="flex min-w-20 w-full h-10! shrink-0 truncate rounded-md! border! border-[#D8DFE4]! outline-0 px-3 text-sm"
           />
           {isButtonHovered && isButtonActive && !queryName.trim() && (
-            <span className="absolute top-full left-2 flex gap-1 bg-white text-red-500 text-xs pl-2 mt-1 items-center">
+            <span className="absolute top-full -translate-y-1 flex gap-1 bg-white text-red-500 text-xs pl-2 mt-1 items-center">
               <CircleAlert className="h-3.5 w-3.5" color="#fb2c36" />{" "}
               {validationMessages.nameRequired}
             </span>
@@ -170,7 +152,7 @@ const FeasibilityQueryControl = ({
               completedFilter && selectedInclusionCriteria.criteria.length > 0
             }
             onClick={() => {
-              const name = queryName.trim() || commonTexts.unnamedQuery;
+              const name = queryName.trim();
               if (!queryName.trim()) setQueryName(name);
               toggleQuery(name);
             }}
