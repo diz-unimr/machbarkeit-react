@@ -21,6 +21,11 @@ export const toastMessages = {
   },
 
   error: {
+    loadQueryDataTitle: "Fehler beim Laden der Abfragedaten",
+    loadQueryDataDescription:
+      "Die Abfragedaten konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+    renameSavedQueryTitle: "Fehler beim Umbenennen der Abfrage",
+    renameSavedQueryDescription: "Die Abfrage konnte nicht umbenannt werden. Bitte versuchen Sie es erneut.",
     saveQueryTitle: "Abfrage konnte nicht gespeichert werden",
     saveQueryDescription: "Bitte versuchen Sie es erneut.",
     deleteQueryTitle: "Abfrage konnte nicht gelöscht werden",
