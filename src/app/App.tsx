@@ -2,7 +2,7 @@
 SPDX-License-Identifier: AGPL-3.0-or-later */
 
 import "@app/App.css";
-import login from "./services/loginService";
+import login from "./services/login-service";
 import { useEffect, useState } from "react";
 import Header from "@/components/layout/AppHeader";
 import QueryOverview from "@/features/QueryOverview";

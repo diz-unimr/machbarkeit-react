@@ -4,7 +4,7 @@
 import axios, { type AxiosResponse, AxiosError } from "axios";
 import type { Criterion } from "@/app/types/ontologyTypes";
 import transformObjectKeys from "@app/utils/transformObjectKeys";
-import login from "@app/services/loginService.ts";
+import login from "@/app/services/login-service";
 
 export const getConcept = async (id: string): Promise<Criterion | null> => {
   let response: AxiosResponse;
@@ -19,7 +19,7 @@ export const getConcept = async (id: string): Promise<Criterion | null> => {
   } catch (error) {
     // todo: error handling
     console.log(error);
-    // await login();
+    await login();
     return null;
   }
 };

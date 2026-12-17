@@ -5,7 +5,7 @@ import axios, { type AxiosResponse } from "axios";
 import type { Module } from "@/app/types/ontologyTypes";
 import { getModuleColor } from "@app/utils/moduleUtils";
 import lodash from "lodash";
-import login from "@app/services/loginService.ts";
+import login from "@/app/services/login-service";
 
 const getModules = async (): Promise<Module[] | null> => {
   try {
@@ -21,7 +21,7 @@ const getModules = async (): Promise<Module[] | null> => {
     return modules;
   } catch (_error) {
     // todo: error handling
-    // await login();
+    await login();
     return null;
   }
 };

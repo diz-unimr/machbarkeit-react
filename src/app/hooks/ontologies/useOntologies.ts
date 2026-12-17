@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import useOntologiesStore from "@/app/store/ontologies-store";
-import { getOntology } from "@app/services/ontologyService";
+import { getOntology } from "@/app/services/ontology-service";
 import type { Criterion } from "@/app/types/ontologyTypes";
 import useModulesStore from "@app/store/modules-store";
 import { setModuleColor, collectMatches } from "./ontologyHelpers";
@@ -13,7 +13,6 @@ import { setModuleColor, collectMatches } from "./ontologyHelpers";
 const useOntologies = (
   moduleId: string | null,
   textSearch?: string,
-  // activeLabTab?: string,
 ): {
   ontologyResult: { criteria: Criterion[] | null; status?: number };
   isLoading: boolean;
@@ -35,6 +34,7 @@ const useOntologies = (
     }
     // delete old request if any
     fetchController.current?.abort();
+
     //create new abort controller for this request
     const controller = new AbortController();
     fetchController.current = controller;
@@ -43,12 +43,10 @@ const useOntologies = (
 
     const fetchOntology = async () => {
       try {
-        const [data, _status] = await getOntology(
-          moduleId,
-          controller.signal,
-          //activeLabTab,
-        );
+        const [data, _status] = await getOntology(moduleId, controller.signal);
+
         if (controller.signal.aborted) return;
+
         if (data) {
           setModuleColor(data, modules.find((m) => m.id === moduleId)?.color);
           setOntology(data);
