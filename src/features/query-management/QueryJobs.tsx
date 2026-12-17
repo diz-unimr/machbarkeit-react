@@ -85,6 +85,22 @@ const QueryJobs = ({ queryJobs, onEdit, onSave }: QueryJobsProps) => {
         ),
       },
       {
+        sortId: "result",
+        sortAccessor: (queryJob) => queryJob.result,
+        name: "Anzahl der Patienten",
+        showInRow: true,
+        columnWidth: "minmax(0,0.8fr)",
+        className: "justify-center",
+        render: (queryJob: QueryJob) => queryJob.result ?? "-",
+      },
+      {
+        name: "Dauer",
+        showInRow: false,
+        columnWidth: "",
+        render: (queryJob: QueryJob) =>
+          queryJob.duration ? formatDuration(Number(queryJob.duration)) : "-",
+      },
+      {
         sortId: "created",
         sortAccessor: (queryJob) => queryJob.date,
         name: "Ausführungsdatum",
@@ -109,21 +125,6 @@ const QueryJobs = ({ queryJobs, onEdit, onSave }: QueryJobsProps) => {
             </>
           );
         },
-      },
-      {
-        name: "Dauer",
-        showInRow: false,
-        columnWidth: "",
-        render: (queryJob: QueryJob) =>
-          queryJob.duration ? formatDuration(Number(queryJob.duration)) : "-",
-      },
-      {
-        sortId: "result",
-        sortAccessor: (queryJob) => queryJob.result,
-        name: "Anzahl der Patienten",
-        showInRow: false,
-        columnWidth: "",
-        render: (queryJob: QueryJob) => queryJob.result ?? "-",
       },
       {
         name: "Aktionen",
