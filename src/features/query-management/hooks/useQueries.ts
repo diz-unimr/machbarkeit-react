@@ -7,6 +7,8 @@ import {
   getSavedQueries,
 } from "@app/services/query-management-service";
 import useQueryManagementStore from "@app/store/query-management-store";
+import { toastError } from "@/app/utils/toastNotification";
+import { toastMessages } from "@/app/constants/toastMessages";
 
 const useQueries = () => {
   const queryJobs = useQueryManagementStore((s) => s.queryJobs);
@@ -23,15 +25,15 @@ const useQueries = () => {
           getSavedQueries(),
         ]);
 
-        if (queryJobs[0]) {
-          setQueryJobs(queryJobs[0]);
-        }
-
-        if (savedQueries) {
-          setSavedQueries(savedQueries);
-        }
+        setQueryJobs(queryJobs);
+        setSavedQueries(savedQueries);
       } catch (error) {
-        console.error("Failed to fetch queries: ", error);
+        console.error("Failed to load query data:", error);
+
+        toastError(
+          toastMessages.error.loadQueryDataTitle,
+          toastMessages.error.loadQueryDataDescription,
+        );
       }
     };
 
@@ -46,7 +48,7 @@ const useQueries = () => {
     if (!hasRunningQuery) return;
 
     const intervalId = setInterval(async () => {
-      const [jobs] = await getQueryJobs();
+      const jobs = await getQueryJobs();
 
       if (jobs) {
         setQueryJobs(jobs);
