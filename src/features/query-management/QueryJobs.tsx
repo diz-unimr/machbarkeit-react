@@ -25,6 +25,7 @@ import {
 } from "@/app/constants/uiTexts";
 import { queryJobStatusMessages } from "@app/constants/httpStatusMessages";
 import { formatDateTime } from "@/app/utils/formatDateTime";
+import { formatDuration } from "@/app/utils/formatDuration";
 
 type QueryJobsProps = {
   queryJobs: QueryJob[];
@@ -40,13 +41,14 @@ const QueryJobs = ({ queryJobs, onEdit, onSave }: QueryJobsProps) => {
     () => [
       {
         sortId: "name",
-        sortAccessor: (query: QueryJob) => query.query.display,
+        sortAccessor: (query: QueryJob) =>
+          query.name || commonTexts.unnamedQuery,
         name: "Name",
         showInRow: true,
         columnWidth: "minmax(0,2fr)",
         className:
           "min-w-0 max-w-[90%] text-left ml-2 lg:ml-6 2xl:ml-10 truncate",
-        render: (query: QueryJob) => query.query.display ?? "",
+        render: (query: QueryJob) => query.name || commonTexts.unnamedQuery,
       },
       {
         sortId: "status",
@@ -83,7 +85,7 @@ const QueryJobs = ({ queryJobs, onEdit, onSave }: QueryJobsProps) => {
         ),
       },
       {
-        sortId: "createdAt",
+        sortId: "created",
         sortAccessor: (queryJob) => queryJob.date,
         name: "Ausführungsdatum",
         showInRow: true,
@@ -113,7 +115,7 @@ const QueryJobs = ({ queryJobs, onEdit, onSave }: QueryJobsProps) => {
         showInRow: false,
         columnWidth: "",
         render: (queryJob: QueryJob) =>
-          queryJob.duration ? queryJob.duration + "Sekunden" : "-",
+          queryJob.duration ? formatDuration(Number(queryJob.duration)) : "-",
       },
       {
         sortId: "result",
@@ -130,9 +132,8 @@ const QueryJobs = ({ queryJobs, onEdit, onSave }: QueryJobsProps) => {
         className: "justify-center",
         render: (queryJob: QueryJob) => {
           const queryReference: QueryReference = {
-            type: "queryJob",
             id: queryJob.id,
-            name: queryJob.query.display || "",
+            name: queryJob.name || commonTexts.unnamedQuery,
             query: queryJob.query,
           };
           return (
