@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later */
 
 import { useState } from "react";
 import { Bookmark, Check, Pencil, X } from "lucide-react";
-import QueryDetails from "./QueryDetails";
+// import QueryDetails from "./QueryDetails";
 import SaveFileInput from "@/components/ui/inputs/SaveFileInput";
 import ActionsButton from "@components/ui/buttons/ActionsButton";
 import CollapsiblePanel from "@/components/ui/CollapsiblePanel";
@@ -21,7 +21,6 @@ import type {
 import type { RenameResult } from "../../app/hooks/useSavedQueries";
 import { useMultiSort } from "@/app/hooks/useMultiSort";
 import { formatDateTime } from "@/app/utils/formatDateTime";
-import { toastError } from "@/app/utils/toastNotification";
 
 import {
   commonTexts,
@@ -43,84 +42,29 @@ const SavedQueries = ({
   onRename,
   onDelete,
 }: SaveQueryProps) => {
-  const [expandedQueryId, setExpandedQueryId] = useState<string | null>(null);
+  // const [expandedQueryId, setExpandedQueryId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [editingQueryId, setEditingQueryId] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
   const [isSavedQueriesExpanded, setIsSavedQueriesExpanded] =
     useState<boolean>(true);
 
-  const savedQueries1: SavedQuery[] = [
-    {
-      id: "ac7123-1458-43bf-be1d-a04fd5a2cb85",
-      createdAt: "2026-11-25T13:41:42.152517489Z",
-      updatedAt: "2026-11-25T13:41:42.152517489Z",
-      query: {
-        version: "1.0.0",
-        display: "Feasibility Query",
-        inclusionCriteria: [
-          [
-            {
-              id: "dfdff0ed-1ade-74d4-46b4-1b87c6798fdb",
-              termCodes: [
-                {
-                  code: "29463-7",
-                  system: "http://loinc.org",
-                  display: "Body weight",
-                  version: null,
-                },
-              ],
-              context: {
-                code: "Vitaldaten",
-                display: "Vitaldaten",
-                system: "fdpg.mii.cds",
-                version: "2.2.0",
-              },
-              isLocalFilter: false,
-            },
-          ],
-        ],
-        exclusionCriteria: [],
-      },
-    },
-    {
-      id: "123455",
-      createdAt: "2026-11-25T13:41:42.152517489Z",
-      updatedAt: "2026-11-25T13:41:42.152517489Z",
-      query: {
-        version: "",
-        display: "",
-      },
-    },
-    {
-      id: "123466",
-      createdAt: "2026-11-25T13:41:42.152517489Z",
-      updatedAt: "2026-11-25T13:41:42.152517489Z",
-      query: {
-        version: "",
-        display: "",
-      },
-    },
-  ];
-
   const handleSaveName = async (id: string, name: string) => {
-    try {
-      const result = await onRename(id, name);
+    const result = await onRename(id, name);
 
-      if (!result.success) {
-        setErrorMessage(
-          result.error === "NAME_REQUIRED"
-            ? validationMessages.nameRequired
-            : validationMessages.nameDuplicated,
-        );
-        return;
-      }
-
-      setErrorMessage("");
-      setEditingQueryId(null);
-    } catch (_error) {
-      toastError("Abfrage konnte nicht umbenannt werden");
+    if (!result.success) {
+      setErrorMessage(
+        result.error === "NAME_REQUIRED"
+          ? validationMessages.nameRequired
+          : result.error === "DUPLICATE_NAME"
+            ? validationMessages.nameDuplicated
+            : "Fehler beim Umbenennen der Abfrage",
+      );
+      return;
     }
+
+    setErrorMessage("");
+    setEditingQueryId(null);
   };
 
   const savedQueryAttributes: Attribute<SavedQuery>[] = [
@@ -164,7 +108,13 @@ const SavedQueries = ({
 
                   <button
                     type="button"
-                    onClick={() => setEditingQueryId(null)}
+                    onClick={() => {
+                      setEditingQueryId(null);
+                      setNewName(
+                        savedQuery.query.display || commonTexts.unnamedQuery,
+                      );
+                      setErrorMessage("");
+                    }}
                     title="Abbrechen"
                     className="h-8 w-8 shrink-0 flex items-center justify-center"
                   >
@@ -186,6 +136,7 @@ const SavedQueries = ({
                     setNewName(
                       savedQuery.query.display || commonTexts.unnamedQuery,
                     );
+                    setErrorMessage("");
                   }}
                   title="Umbenennen"
                   className="h-8 w-8 shrink-0 flex items-center justify-center"
@@ -199,14 +150,14 @@ const SavedQueries = ({
       },
     },
     {
-      sortId: "createdAt",
-      sortAccessor: (savedQuery: SavedQuery) => savedQuery.createdAt,
+      sortId: "created",
+      sortAccessor: (savedQuery: SavedQuery) => savedQuery.created,
       name: "Erstelldatum",
       showInRow: true,
       columnWidth: "minmax(0,0.8fr)",
       className: "",
       render: (savedQuery: SavedQuery) => {
-        const { date, time } = formatDateTime(savedQuery.createdAt);
+        const { date, time } = formatDateTime(savedQuery.created);
         return (
           <>
             <div>{date}</div>
@@ -216,14 +167,14 @@ const SavedQueries = ({
       },
     },
     {
-      sortId: "updatedAt",
-      sortAccessor: (savedQuery: SavedQuery) => savedQuery.updatedAt,
+      sortId: "lastUpdated",
+      sortAccessor: (savedQuery: SavedQuery) => savedQuery.lastUpdated,
       name: "Letzte Änderung",
       showInRow: true,
       columnWidth: "minmax(0,1.2fr)",
       className: "",
       render: (savedQuery: SavedQuery) => {
-        const { date, time } = formatDateTime(savedQuery.updatedAt);
+        const { date, time } = formatDateTime(savedQuery.lastUpdated);
         return (
           <>
             <div>{date}</div>
@@ -239,7 +190,6 @@ const SavedQueries = ({
       className: "justify-center",
       render: (savedQuery: SavedQuery) => {
         const queryReference: QueryReference = {
-          type: "queryJob",
           id: savedQuery.id,
           name: savedQuery.query.display || commonTexts.unnamedQuery,
           query: savedQuery.query,
@@ -284,7 +234,6 @@ const SavedQueries = ({
       <div className="min-h-0 flex-1 flex flex-col gap-5 overflow-hidden">
         <div className="min-h-0 flex-1 flex flex-col gap-3 overflow-hidden">
           <TableHeader gridClass={gridClass}>
-            {/* <TableCell key={attribute.name}>{attribute.name}</TableCell> */}
             {savedQueryAttributes.map((attribute) => (
               <TableCell key={attribute.name}>
                 {attribute.sortId && attribute.sortAccessor ? (
@@ -313,8 +262,7 @@ const SavedQueries = ({
               </div>
             ) : (
               sortedData.map((savedQuery) => {
-                const isExpanded = expandedQueryId === savedQuery.id;
-
+                //const isExpanded = expandedQueryId === savedQuery.id;
                 return (
                   <div key={savedQuery.id}>
                     {/* {isExpanded
@@ -323,11 +271,11 @@ const SavedQueries = ({
                     <TableRow
                       gridClass={gridClass}
                       isExpanded={false}
-                      onClick={() =>
+                      /* onClick={() =>
                         setExpandedQueryId((currentId) =>
                           currentId === savedQuery.id ? null : savedQuery.id,
                         )
-                      }
+                      } */
                     >
                       {savedQueryAttributes.map((attribute) => (
                         <TableCell
